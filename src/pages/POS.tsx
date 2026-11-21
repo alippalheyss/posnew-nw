@@ -449,10 +449,41 @@ const POS = () => {
   };
 
   const { subtotal, gstAmount, grandTotal, subtotalNoDiscount, loyaltyDiscount } = calculateTotals();
-  const balance = typeof paidAmount === 'number' ? paidAmount - grandTotal : -grandTotal;
+
+  const isFridayMaldives = (() => {
+    try {
+      return (
+        new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Indian/Maldives',
+          weekday: 'long',
+        }).format(new Date()) === 'Friday'
+      );
+    } catch {
+      return new Date().getDay() === 5;
+    }
+  })();
+
+  const fridayDiscountEnabled = Boolean(settings.shop.fridayCashDiscountEnabled);
+  const fridayDiscountPercent = Number(settings.shop.fridayCashDiscountPercent ?? 5);
+  const fridayDiscountMinAmount = Number(settings.shop.fridayCashDiscountMinAmount ?? 200);
+  const customerAllowsDiscount = activeCart?.customer ? activeCart.customer.allow_discount !== false : true;
+  const fridayCashDiscountEligible =
+    fridayDiscountEnabled &&
+    isFridayMaldives &&
+    fridayDiscountPercent > 0 &&
+    grandTotal >= fridayDiscountMinAmount &&
+    customerAllowsDiscount;
+  const fridayCashDiscountAmount = fridayCashDiscountEligible
+    ? Number(((grandTotal * fridayDiscountPercent) / 100).toFixed(2))
+    : 0;
+  const cashGrandTotal = Math.max(0, Number((grandTotal - fridayCashDiscountAmount).toFixed(2)));
+
+  const balance = typeof paidAmount === 'number' ? paidAmount - cashGrandTotal : -cashGrandTotal;
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const creditCustomerSearchInputRef = useRef<HTMLInputElement>(null);
+  const awaitingCustomerSearchInputRef = useRef<HTMLInputElement>(null);
+  const awaitingCustomerSelectedAt = useRef<number>(0);
   const lastQtyInputRef = useRef<HTMLInputElement>(null);
   const focusQuantityInputRef = useRef<() => void>(() => {});
 
@@ -488,7 +519,7 @@ const POS = () => {
       showError(t('cart_empty_error') || 'Cart is empty');
       return;
     }
-    setPaidAmount(grandTotal);
+    setPaidAmount(cashGrandTotal);
     setShouldPrintCashReceipt(false); // Off by default for each new transaction
     cashDialogOpenedAt.current = Date.now();
     setIsCashDialogOpen(true);
@@ -507,9 +538,18 @@ const POS = () => {
 
   useEffect(() => {
     if (isCashDialogOpen) {
-      setPaidAmount(grandTotal);
+      setPaidAmount(cashGrandTotal);
     }
-  }, [isCashDialogOpen, grandTotal]);
+  }, [isCashDialogOpen, cashGrandTotal]);
+
+  useEffect(() => {
+    if (isAwaitingTransferDialogOpen && !activeCart?.customer) {
+      setTimeout(() => {
+        awaitingCustomerSearchInputRef.current?.focus();
+        awaitingCustomerSearchInputRef.current?.select();
+      }, 60);
+    }
+  }, [isAwaitingTransferDialogOpen]);
 
   useEffect(() => {
     if (isCreditDialogOpen && creditDialogStep === 1) {
@@ -564,11 +604,22 @@ const POS = () => {
   });
 
   const processCashPaymentRef = useRef<() => Promise<void>>(() => Promise.resolve());
+  const processTransferPaymentRef = useRef<() => void>(() => {});
 
   const isCashDialogOpenRef = useRef(isCashDialogOpen);
   useEffect(() => {
     isCashDialogOpenRef.current = isCashDialogOpen;
   });
+
+  const isAwaitingTransferDialogOpenRef = useRef(isAwaitingTransferDialogOpen);
+  useEffect(() => {
+    isAwaitingTransferDialogOpenRef.current = isAwaitingTransferDialogOpen;
+  });
+
+  const activeCartHasCustomerRef = useRef(Boolean(activeCart?.customer));
+  useEffect(() => {
+    activeCartHasCustomerRef.current = Boolean(activeCart?.customer);
+  }, [activeCart?.customer]);
 
   const grandTotalRef = useRef(grandTotal);
   useEffect(() => {
@@ -616,6 +667,22 @@ const POS = () => {
         return;
       }
 
+      // If Awaiting Transfer Dialog is open: Enter confirms once customer is selected, Escape closes it
+      if (isAwaitingTransferDialogOpenRef.current) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          setIsAwaitingTransferDialogOpen(false);
+          return;
+        }
+        if (e.key === 'Enter' && activeCartHasCustomerRef.current) {
+          if (Date.now() - awaitingCustomerSelectedAt.current < 250) return;
+          e.preventDefault();
+          processTransferPaymentRef.current();
+          return;
+        }
+        return;
+      }
+
       if (isAnyModalOpenRef.current) {
         if (e.key === 'Escape') {
           setIsCashDialogOpen(false);
@@ -631,6 +698,13 @@ const POS = () => {
       }
 
       // POS action shortcuts work anywhere on the POS screen (even while product search or qty input is focused)
+      if (shortcutAction === 'toggleFavorites' || e.key === 'F12') {
+        e.preventDefault();
+        setShowFavoritesOnly(prev => !prev);
+        setVisibleCatalogueCount(100);
+        return;
+      }
+
       if (shortcutAction === 'printReceipt') {
         e.preventDefault();
         triggerInstantReceiptPrintRef.current();
@@ -1287,11 +1361,11 @@ const POS = () => {
     // Auto-fill paid amount if empty or 0
     let finalPaidAmount = paidAmount;
     if (!finalPaidAmount) {
-      finalPaidAmount = grandTotal;
-      setPaidAmount(grandTotal);
+      finalPaidAmount = cashGrandTotal;
+      setPaidAmount(cashGrandTotal);
     }
 
-    if (finalPaidAmount < grandTotal) {
+    if (finalPaidAmount < cashGrandTotal) {
       showError(t('insufficient_payment_error'));
       return;
     }
@@ -1301,7 +1375,7 @@ const POS = () => {
       date: toISODatetime(),
       customer: activeCart.customer,
       items: activeCart.items,
-      grandTotal: grandTotal,
+      grandTotal: cashGrandTotal,
       paymentMethod: 'cash' as const,
       paidAmount: finalPaidAmount,
       balance: 0,
@@ -1430,6 +1504,7 @@ const POS = () => {
     clearActiveCart();
     setCustomerSearchTerm('');
   };
+  processTransferPaymentRef.current = processTransferPayment;
 
   const handlePrintReceipt = (sale: Sale) => {
     printSale80mmSlip(sale, settings);
@@ -2392,12 +2467,32 @@ const POS = () => {
                 <span className="font-mono font-black">- {settings.shop.currency} {loyaltyDiscount.toFixed(2)}</span>
               </div>
             )}
+            {fridayCashDiscountAmount > 0 && (
+              <div className="flex justify-between text-xs font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-xl border border-emerald-500/20">
+                <span className="flex items-center gap-1.5">
+                  <Gift className="h-3.5 w-3.5" />
+                  <span>Friday {fridayDiscountPercent}% Cash Discount:</span>
+                </span>
+                <span className="font-mono font-black">- {settings.shop.currency} {fridayCashDiscountAmount.toFixed(2)}</span>
+              </div>
+            )}
+            {fridayDiscountEnabled && isFridayMaldives && grandTotal >= fridayDiscountMinAmount && !customerAllowsDiscount && (
+              <div className="flex justify-between text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-3 py-1 rounded-xl border border-amber-500/20">
+                <span>Discounts disabled for this customer</span>
+              </div>
+            )}
             <div className="flex justify-between items-end pt-2">
               <span className="text-sm font-black text-foreground uppercase tracking-tighter">{renderBoth('grand_total')}</span>
               <span className="text-4xl font-black text-primary leading-none">
                 {settings.shop.currency} {grandTotal.toFixed(2)}
               </span>
             </div>
+            {fridayCashDiscountAmount > 0 && (
+              <div className="flex justify-between items-center text-xs font-black text-emerald-600 dark:text-emerald-400 pt-0.5">
+                <span>Cash Total (after {fridayDiscountPercent}% Friday Discount)</span>
+                <span className="font-mono text-base">{settings.shop.currency} {cashGrandTotal.toFixed(2)}</span>
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-2">
@@ -2564,19 +2659,19 @@ const POS = () => {
                   type="button"
                   size="sm"
                   variant="outline"
-                  onClick={() => setPaidAmount(grandTotal)}
+                  onClick={() => setPaidAmount(cashGrandTotal)}
                   className="h-8.5 px-2 rounded-xl border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 text-xs font-black transition-all active:scale-95 w-full truncate"
                 >
-                  Exact ({grandTotal.toFixed(2)})
+                  Exact ({cashGrandTotal.toFixed(2)})
                 </Button>
                 {[
-                  Math.ceil(grandTotal / 10) * 10,
-                  Math.ceil(grandTotal / 50) * 50,
-                  Math.ceil(grandTotal / 100) * 100,
-                  Math.ceil(grandTotal / 500) * 500,
-                  Math.ceil(grandTotal / 1000) * 1000,
+                  Math.ceil(cashGrandTotal / 10) * 10,
+                  Math.ceil(cashGrandTotal / 50) * 50,
+                  Math.ceil(cashGrandTotal / 100) * 100,
+                  Math.ceil(cashGrandTotal / 500) * 500,
+                  Math.ceil(cashGrandTotal / 1000) * 1000,
                 ]
-                  .filter((val, idx, arr) => val > grandTotal && arr.indexOf(val) === idx)
+                  .filter((val, idx, arr) => val > cashGrandTotal && arr.indexOf(val) === idx)
                   .slice(0, 3)
                   .map((presetVal) => (
                     <Button
@@ -3807,9 +3902,41 @@ const POS = () => {
                   <div className="relative">
                     <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/50" />
                     <Input
+                      ref={awaitingCustomerSearchInputRef}
+                      autoFocus
                       placeholder={renderBothString('search_or_type_name')}
                       value={customerSearchTerm}
                       onChange={(e) => setCustomerSearchTerm(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          const raw = customerSearchTerm.trim().toLowerCase();
+                          if (!raw) return;
+                          const exactCodeMatch = customers.find((c) => {
+                            const code = (c.code || '').trim().toLowerCase();
+                            if (!code) return false;
+                            if (code === raw) return true;
+                            if (/^\d+$/.test(code) && /^\d+$/.test(raw)) {
+                              return Number(code) === Number(raw);
+                            }
+                            return false;
+                          });
+                          const firstMatch =
+                            exactCodeMatch ||
+                            customers.find(
+                              (c) =>
+                                c.name_dv?.toLowerCase().includes(raw) ||
+                                c.name_en?.toLowerCase().includes(raw) ||
+                                c.phone?.includes(customerSearchTerm.trim()) ||
+                                c.code?.toLowerCase().includes(raw)
+                            );
+                          if (firstMatch) {
+                            awaitingCustomerSelectedAt.current = Date.now();
+                            updateActiveCart((prev) => ({ ...prev, customer: firstMatch }));
+                            setCustomerSearchTerm(firstMatch.name_dv || firstMatch.name_en || '');
+                          }
+                        }
+                      }}
                       className="bg-muted/60 border-border h-11 text-right text-foreground font-bold rounded-xl pr-10 pl-3 placeholder:text-muted-foreground/60"
                     />
                   </div>

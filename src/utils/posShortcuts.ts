@@ -12,7 +12,8 @@ export type PosShortcutAction =
   | 'creditSale'
   | 'splitPayment'
   | 'awaitingTransfer'
-  | 'printReceipt';
+  | 'printReceipt'
+  | 'toggleFavorites';
 
 export type PosShortcutMap = Record<PosShortcutAction, string>;
 
@@ -25,6 +26,7 @@ export const POS_SHORTCUT_ACTIONS: { action: PosShortcutAction; label: string; d
   { action: 'splitPayment', label: 'Split Payment', description: 'Open the split payment dialog' },
   { action: 'awaitingTransfer', label: 'Awaiting Transfer', description: 'Open the awaiting bank transfer dialog' },
   { action: 'printReceipt', label: 'Print Last Receipt', description: 'Instantly print the latest receipt' },
+  { action: 'toggleFavorites', label: 'Toggle Favorites Filter', description: 'Show or hide favorite products on the POS screen' },
 ];
 
 export const DEFAULT_POS_SHORTCUTS: PosShortcutMap = {
@@ -36,6 +38,7 @@ export const DEFAULT_POS_SHORTCUTS: PosShortcutMap = {
   splitPayment: 'F6',
   awaitingTransfer: 'F8',
   printReceipt: 'F9',
+  toggleFavorites: 'F12',
 };
 
 const MODIFIER_KEYS = new Set(['Control', 'Shift', 'Alt', 'Meta', 'AltGraph', 'CapsLock']);

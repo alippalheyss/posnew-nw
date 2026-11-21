@@ -821,6 +821,58 @@ ALTER TABLE public.expenses REPLICA IDENTITY FULL;`;
                           })()}
                         </div>
                       </div>
+
+                      <div className="p-3.5 rounded-xl bg-muted/50 border border-border space-y-2.5" dir="ltr">
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <p className="text-xs font-black text-foreground">Friday Cash Sale Discount</p>
+                            <p className="text-[11px] text-muted-foreground">Auto-apply discount on Fridays for cash sales above minimum</p>
+                          </div>
+                          <Switch
+                            checked={Boolean(shopSettings.fridayCashDiscountEnabled)}
+                            onCheckedChange={(checked) => {
+                              handleSettingsChange('shop', 'fridayCashDiscountEnabled', checked);
+                              if (checked && shopSettings.fridayCashDiscountPercent === undefined) {
+                                handleSettingsChange('shop', 'fridayCashDiscountPercent', 5);
+                              }
+                              if (checked && shopSettings.fridayCashDiscountMinAmount === undefined) {
+                                handleSettingsChange('shop', 'fridayCashDiscountMinAmount', 200);
+                              }
+                            }}
+                          />
+                        </div>
+                        {shopSettings.fridayCashDiscountEnabled && (
+                          <div className="grid grid-cols-2 gap-2 pt-1">
+                            <div className="space-y-1">
+                              <Label className="text-[10px] font-black uppercase text-muted-foreground">
+                                Discount %
+                              </Label>
+                              <Input
+                                type="number"
+                                min="0"
+                                max="100"
+                                step="0.5"
+                                value={shopSettings.fridayCashDiscountPercent ?? 5}
+                                onChange={(e) => handleSettingsChange('shop', 'fridayCashDiscountPercent', parseFloat(e.target.value) || 0)}
+                                className="bg-background border-border h-9 rounded-lg font-mono text-xs"
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-[10px] font-black uppercase text-muted-foreground">
+                                Min. Cash Sale ({shopSettings.currency})
+                              </Label>
+                              <Input
+                                type="number"
+                                min="0"
+                                step="1"
+                                value={shopSettings.fridayCashDiscountMinAmount ?? 200}
+                                onChange={(e) => handleSettingsChange('shop', 'fridayCashDiscountMinAmount', parseFloat(e.target.value) || 0)}
+                                className="bg-background border-border h-9 rounded-lg font-mono text-xs"
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     </div>
 
                     <div className="flex flex-col items-center justify-center p-5 border-2 border-dashed border-border rounded-xl bg-muted/40 min-h-[260px] text-center">

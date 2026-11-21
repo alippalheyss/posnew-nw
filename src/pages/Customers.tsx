@@ -5,7 +5,7 @@ import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Search, PlusCircle, PencilLine, Users, User, Hash, Phone, Mail, DollarSign, Award, MoreVertical, RefreshCcw, X, ArrowUpDown } from 'lucide-react';
+import { Search, PlusCircle, PencilLine, Users, User, Hash, Phone, Mail, DollarSign, Award, MoreVertical, RefreshCcw, X, ArrowUpDown, Percent } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -563,6 +563,28 @@ const Customers = () => {
                           {Number(customer.loyalty_points || 0).toFixed(0)} PTS
                         </span>
                       )}
+                      <button
+                        type="button"
+                        aria-pressed={customer.allow_discount !== false}
+                        onClick={async () => {
+                          const nextAllow = customer.allow_discount === false;
+                          await updateCustomer({ ...customer, allow_discount: nextAllow });
+                          showSuccess(
+                            `${customer.name_en || customer.name_dv}: Discounts ${nextAllow ? 'Allowed' : 'Disabled'}`
+                          );
+                        }}
+                        className={cn(
+                          "h-5 px-1.5 rounded text-[9px] font-black flex items-center gap-0.5 transition-colors border",
+                          customer.allow_discount !== false
+                            ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25"
+                            : "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/25"
+                        )}
+                        title={customer.allow_discount !== false ? "Discounts Allowed (click to disable)" : "Discounts Disabled (click to allow)"}
+                      >
+                        <Percent className="h-2.5 w-2.5" />
+                        <span>{customer.allow_discount !== false ? 'Disc' : 'No Disc'}</span>
+                      </button>
+
                       <button
                         type="button"
                         aria-pressed={Boolean(customer.telegram_chat_id)}

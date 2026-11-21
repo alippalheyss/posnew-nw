@@ -625,9 +625,9 @@
     "semantic_hash": "5bff9ea3904b15a9e1908b128c88e75f"
   },
   "src/context/AppContext.tsx": {
-    "mtime": 1794837253.889387,
-    "seen": 1794837296.219902,
-    "ast_hash": "868d1a3c9f2763a12e0d09006431004e",
+    "mtime": 1795287265.5155227,
+    "seen": 1795287469.5645883,
+    "ast_hash": "9a4924b6bc55d8e8dbf98d0098519887",
     "semantic_hash": ""
   },
   "src/context/AppProviderWithPriceDialog.tsx": {
@@ -697,9 +697,9 @@
     "semantic_hash": ""
   },
   "src/pages/Admin.tsx": {
-    "mtime": 1794808594.9412048,
-    "seen": 1794809238.9703755,
-    "ast_hash": "90574a4fdbdabbb3d3ab899ccdb4819d",
+    "mtime": 1795287287.290099,
+    "seen": 1795287469.5673833,
+    "ast_hash": "501ede50650e7b5f585ca25733fb7fca",
     "semantic_hash": ""
   },
   "src/pages/CreditInvoices.tsx": {
@@ -721,9 +721,9 @@
     "semantic_hash": "b78261c0a5091e6acfed03e0549bb4fc"
   },
   "src/pages/Customers.tsx": {
-    "mtime": 1794633914.9141328,
-    "seen": 1794633954.4266496,
-    "ast_hash": "753f8f0c7c117ebb7e69a868ada3e8d4",
+    "mtime": 1795287301.4606266,
+    "seen": 1795287469.5678797,
+    "ast_hash": "8ced1464215b8b1fd89a80011c70f262",
     "semantic_hash": ""
   },
   "src/pages/DailySales.tsx": {
@@ -775,9 +775,9 @@
     "semantic_hash": "a976bc2bdae4b91634d95b411e846b94"
   },
   "src/pages/POS.tsx": {
-    "mtime": 1794733521.5408268,
-    "seen": 1794733550.8069117,
-    "ast_hash": "30cb919b3614a2c60214b39b5e61b010",
+    "mtime": 1795287404.074636,
+    "seen": 1795287469.5689902,
+    "ast_hash": "8c403a652870eab7514158ff365d00a6",
     "semantic_hash": ""
   },
   "src/pages/Products.tsx": {
@@ -889,10 +889,10 @@
     "semantic_hash": ""
   },
   "src/utils/posShortcuts.ts": {
-    "mtime": 1793553903.91913,
-    "seen": 1794238973.9944427,
-    "ast_hash": "c19248ed329bc8f30b77b41f9a279dbd",
-    "semantic_hash": "c19248ed329bc8f30b77b41f9a279dbd"
+    "mtime": 1795287225.6458256,
+    "seen": 1795287469.571651,
+    "ast_hash": "f2fbf3d00af6d4e5495810ac85fe1315",
+    "semantic_hash": ""
   },
   "src/utils/printHelper.ts": {
     "mtime": 1792926363.0162473,
@@ -2395,8 +2395,8 @@
     "semantic_hash": ""
   },
   "src/pages/Shop.tsx": {
-    "mtime": 1794838895.6392083,
-    "seen": 1794838944.158381,
+    "mtime": 1794839048.7510812,
+    "seen": 1795287469.5695078,
     "ast_hash": "f8f2793c5f5d508b641484f6bbbeb9bf",
     "semantic_hash": ""
   },
@@ -2422,6 +2422,12 @@
     "mtime": 1794838863.6534133,
     "seen": 1794838944.2604976,
     "ast_hash": "0b533aa89159954926929c033cd9b7b1",
+    "semantic_hash": ""
+  },
+  "release-x64/builder-debug.yml": {
+    "mtime": 1794840045.7029977,
+    "seen": 1795287469.5507648,
+    "ast_hash": "b3ea85587804837c056215eac62bc932",
     "semantic_hash": ""
   },
   "package-lock.json": {

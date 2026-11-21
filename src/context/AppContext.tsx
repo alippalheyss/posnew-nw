@@ -93,6 +93,7 @@ export interface Customer {
   outstanding_balance: number;
   telegram_chat_id?: number | null;
   allow_discount?: boolean;
+  discount_percent?: number;
   settlement_history: Settlement[];
 }
 

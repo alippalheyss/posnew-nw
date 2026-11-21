@@ -15,12 +15,13 @@ import CustomerAddDialog from '@/components/CustomerAddDialog';
 import { useAppContext, Customer } from '@/context/AppContext';
 import { Progress } from "@/components/ui/progress";
 import { formatDate } from '@/utils/formatters';
-import { 
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatCreditStatementViberMessage, shareViaViber } from '@/utils/viberHelper';
 import { showSuccess, showError } from '@/utils/toast';
 import { TelegramConnectDialog } from '@/components/TelegramConnectDialog';
@@ -563,27 +564,113 @@ const Customers = () => {
                           {Number(customer.loyalty_points || 0).toFixed(0)} PTS
                         </span>
                       )}
-                      <button
-                        type="button"
-                        aria-pressed={customer.allow_discount !== false}
-                        onClick={async () => {
-                          const nextAllow = customer.allow_discount === false;
-                          await updateCustomer({ ...customer, allow_discount: nextAllow });
-                          showSuccess(
-                            `${customer.name_en || customer.name_dv}: Discounts ${nextAllow ? 'Allowed' : 'Disabled'}`
-                          );
-                        }}
-                        className={cn(
-                          "h-5 px-1.5 rounded text-[9px] font-black flex items-center gap-0.5 transition-colors border",
-                          customer.allow_discount !== false
-                            ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25"
-                            : "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/25"
-                        )}
-                        title={customer.allow_discount !== false ? "Discounts Allowed (click to disable)" : "Discounts Disabled (click to allow)"}
-                      >
-                        <Percent className="h-2.5 w-2.5" />
-                        <span>{customer.allow_discount !== false ? 'Disc' : 'No Disc'}</span>
-                      </button>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <button
+                            type="button"
+                            className={cn(
+                              "h-5 px-1.5 rounded text-[9px] font-black flex items-center gap-0.5 transition-colors border tabular-nums",
+                              customer.allow_discount === false
+                                ? "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/25"
+                                : Number(customer.discount_percent || 0) > 0
+                                  ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25"
+                                  : "bg-muted text-muted-foreground border-border hover:text-foreground"
+                            )}
+                            title="Set customer discount % or No Discount"
+                          >
+                            <Percent className="h-2.5 w-2.5" />
+                            <span>
+                              {customer.allow_discount === false
+                                ? 'No Disc'
+                                : Number(customer.discount_percent || 0) > 0
+                                  ? `${Number(customer.discount_percent)}%`
+                                  : '0%'}
+                            </span>
+                          </button>
+                        </PopoverTrigger>
+                        <PopoverContent align="end" className="w-56 p-3 bg-card border-border rounded-xl space-y-2.5" dir="ltr">
+                          <div className="space-y-0.5">
+                            <p className="text-xs font-black text-foreground">Customer Discount</p>
+                            <p className="text-[10px] text-muted-foreground truncate">
+                              {customer.name_en || customer.name_dv}
+                            </p>
+                          </div>
+                          <div className="grid grid-cols-3 gap-1">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await updateCustomer({ ...customer, allow_discount: false, discount_percent: 0 });
+                                showSuccess(`${customer.name_en || customer.name_dv}: No Discount`);
+                              }}
+                              className={cn(
+                                "h-7 rounded-md text-[10px] font-black border transition-colors col-span-3",
+                                customer.allow_discount === false
+                                  ? "bg-rose-500 text-white border-rose-500"
+                                  : "bg-muted text-foreground border-border hover:bg-rose-500/15 hover:text-rose-600"
+                              )}
+                            >
+                              No Discount (Disabled)
+                            </button>
+                            {[2, 5, 10, 15, 20].map((pct) => (
+                              <button
+                                key={pct}
+                                type="button"
+                                onClick={async () => {
+                                  await updateCustomer({ ...customer, allow_discount: true, discount_percent: pct });
+                                  showSuccess(`${customer.name_en || customer.name_dv}: ${pct}% Discount`);
+                                }}
+                                className={cn(
+                                  "h-7 rounded-md text-[10px] font-black border font-mono transition-colors",
+                                  customer.allow_discount !== false && Number(customer.discount_percent || 0) === pct
+                                    ? "bg-emerald-600 text-white border-emerald-600"
+                                    : "bg-muted text-foreground border-border hover:bg-emerald-500/15"
+                                )}
+                              >
+                                {pct}%
+                              </button>
+                            ))}
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await updateCustomer({ ...customer, allow_discount: true, discount_percent: 0 });
+                                showSuccess(`${customer.name_en || customer.name_dv}: 0% (Standard)`);
+                              }}
+                              className={cn(
+                                "h-7 rounded-md text-[10px] font-black border font-mono transition-colors",
+                                customer.allow_discount !== false && Number(customer.discount_percent || 0) === 0
+                                  ? "bg-primary text-primary-foreground border-primary"
+                                  : "bg-muted text-foreground border-border hover:bg-muted/80"
+                              )}
+                            >
+                              0%
+                            </button>
+                          </div>
+                          <form
+                            onSubmit={async (e) => {
+                              e.preventDefault();
+                              const formData = new FormData(e.currentTarget);
+                              const customPct = Math.max(0, Math.min(100, parseFloat(String(formData.get('customPct') || '0')) || 0));
+                              await updateCustomer({ ...customer, allow_discount: true, discount_percent: customPct });
+                              showSuccess(`${customer.name_en || customer.name_dv}: ${customPct}% Discount`);
+                            }}
+                            className="flex gap-1.5 pt-1 border-t border-border"
+                          >
+                            <Input
+                              name="customPct"
+                              type="number"
+                              min="0"
+                              max="100"
+                              step="0.5"
+                              defaultValue={Number(customer.discount_percent || 0)}
+                              placeholder="Custom %"
+                              className="h-8 bg-background border-border rounded-lg font-mono text-xs"
+                            />
+                            <Button type="submit" size="sm" className="h-8 px-2.5 rounded-lg text-[10px] font-black shrink-0">
+                              Set %
+                            </Button>
+                          </form>
+                        </PopoverContent>
+                      </Popover>
 
                       <button
                         type="button"
@@ -781,6 +868,44 @@ const Customers = () => {
                   onChange={(e) => setEditingCustomer(prev => prev ? { ...prev, credit_limit: parseFloat(e.target.value) || 0 } : null)}
                   className="text-left h-11 bg-background border-border rounded-lg font-mono font-bold tabular-nums"
                 />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <div className="space-y-1.5">
+                <Label htmlFor="customerDiscountPct" className="text-right block text-[10px] font-black uppercase text-muted-foreground tracking-widest">
+                  Customer Discount (%)
+                </Label>
+                <Input
+                  id="customerDiscountPct"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.5"
+                  dir="ltr"
+                  disabled={editingCustomer?.allow_discount === false}
+                  value={editingCustomer?.discount_percent !== undefined ? editingCustomer.discount_percent : 0}
+                  onChange={(e) => setEditingCustomer(prev => prev ? { ...prev, discount_percent: Math.max(0, Math.min(100, parseFloat(e.target.value) || 0)) } : null)}
+                  className="text-left h-11 bg-background border-border rounded-lg font-mono font-bold tabular-nums"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-right block text-[10px] font-black uppercase text-muted-foreground tracking-widest">
+                  Discount Status
+                </Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setEditingCustomer(prev => prev ? { ...prev, allow_discount: prev.allow_discount === false, discount_percent: prev.allow_discount === false ? (prev.discount_percent || 0) : 0 } : null)}
+                  className={cn(
+                    "w-full h-11 rounded-lg font-black text-xs",
+                    editingCustomer?.allow_discount === false
+                      ? "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                      : "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  )}
+                >
+                  {editingCustomer?.allow_discount === false ? 'No Discount (Disabled)' : 'Discounts Allowed'}
+                </Button>
               </div>
             </div>
 

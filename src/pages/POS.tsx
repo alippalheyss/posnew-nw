@@ -435,7 +435,18 @@ const POS = () => {
 
     const loyaltyPointsValue = settings.general.loyaltyPointsValue || 10;
     const loyaltyDiscount = pointsToRedeem / loyaltyPointsValue;
-    const grandTotalValue = Math.max(0, subtotalNoDiscount - loyaltyDiscount);
+    const afterLoyalty = Math.max(0, subtotalNoDiscount - loyaltyDiscount);
+
+    const customerDiscountPercent =
+      activeCart?.customer && activeCart.customer.allow_discount !== false
+        ? Math.max(0, Number(activeCart.customer.discount_percent || 0))
+        : 0;
+    const customerDiscountAmount =
+      customerDiscountPercent > 0
+        ? Number(((afterLoyalty * customerDiscountPercent) / 100).toFixed(2))
+        : 0;
+
+    const grandTotalValue = Math.max(0, Number((afterLoyalty - customerDiscountAmount).toFixed(2)));
 
     const gstRate = settings.shop.taxRate / 100;
     const taxableRatio = subtotalNoDiscount > 0 ? taxableTotal / subtotalNoDiscount : 0;
@@ -445,10 +456,26 @@ const POS = () => {
     const gstAmount = taxablePartAfterDiscount - subtotalExcludingGstForTaxable;
     const subtotalValue = grandTotalValue - gstAmount;
 
-    return { subtotal: subtotalValue, gstAmount, grandTotal: grandTotalValue, subtotalNoDiscount, loyaltyDiscount };
+    return {
+      subtotal: subtotalValue,
+      gstAmount,
+      grandTotal: grandTotalValue,
+      subtotalNoDiscount,
+      loyaltyDiscount,
+      customerDiscountPercent,
+      customerDiscountAmount,
+    };
   };
 
-  const { subtotal, gstAmount, grandTotal, subtotalNoDiscount, loyaltyDiscount } = calculateTotals();
+  const {
+    subtotal,
+    gstAmount,
+    grandTotal,
+    subtotalNoDiscount,
+    loyaltyDiscount,
+    customerDiscountPercent,
+    customerDiscountAmount,
+  } = calculateTotals();
 
   const isFridayMaldives = (() => {
     try {
@@ -2465,6 +2492,15 @@ const POS = () => {
                   <span>Loyalty Discount ({pointsToRedeem} PTS):</span>
                 </span>
                 <span className="font-mono font-black">- {settings.shop.currency} {loyaltyDiscount.toFixed(2)}</span>
+              </div>
+            )}
+            {customerDiscountAmount > 0 && (
+              <div className="flex justify-between text-xs font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-xl border border-emerald-500/20">
+                <span className="flex items-center gap-1.5">
+                  <Gift className="h-3.5 w-3.5" />
+                  <span>Customer Discount ({customerDiscountPercent}%):</span>
+                </span>
+                <span className="font-mono font-black">- {settings.shop.currency} {customerDiscountAmount.toFixed(2)}</span>
               </div>
             )}
             {fridayCashDiscountAmount > 0 && (

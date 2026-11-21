@@ -625,9 +625,9 @@
     "semantic_hash": "5bff9ea3904b15a9e1908b128c88e75f"
   },
   "src/context/AppContext.tsx": {
-    "mtime": 1795287265.5155227,
-    "seen": 1795287469.5645883,
-    "ast_hash": "9a4924b6bc55d8e8dbf98d0098519887",
+    "mtime": 1795288057.4492233,
+    "seen": 1795288166.9577239,
+    "ast_hash": "25303c76427f5021f336485e74a2ec73",
     "semantic_hash": ""
   },
   "src/context/AppProviderWithPriceDialog.tsx": {
@@ -721,9 +721,9 @@
     "semantic_hash": "b78261c0a5091e6acfed03e0549bb4fc"
   },
   "src/pages/Customers.tsx": {
-    "mtime": 1795287301.4606266,
-    "seen": 1795287469.5678797,
-    "ast_hash": "8ced1464215b8b1fd89a80011c70f262",
+    "mtime": 1795288160.3670158,
+    "seen": 1795288166.9606254,
+    "ast_hash": "d0178c29c0de9a1abf286e8f2bb95481",
     "semantic_hash": ""
   },
   "src/pages/DailySales.tsx": {
@@ -775,9 +775,9 @@
     "semantic_hash": "a976bc2bdae4b91634d95b411e846b94"
   },
   "src/pages/POS.tsx": {
-    "mtime": 1795287404.074636,
-    "seen": 1795287469.5689902,
-    "ast_hash": "8c403a652870eab7514158ff365d00a6",
+    "mtime": 1795288160.5190575,
+    "seen": 1795288166.962733,
+    "ast_hash": "ca460f94cfe25746a5dadc67f9aec608",
     "semantic_hash": ""
   },
   "src/pages/Products.tsx": {
@@ -889,8 +889,8 @@
     "semantic_hash": ""
   },
   "src/utils/posShortcuts.ts": {
-    "mtime": 1795287225.6458256,
-    "seen": 1795287469.571651,
+    "mtime": 1795287484.2074213,
+    "seen": 1795288166.9662108,
     "ast_hash": "f2fbf3d00af6d4e5495810ac85fe1315",
     "semantic_hash": ""
   },

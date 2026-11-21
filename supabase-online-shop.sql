@@ -124,7 +124,10 @@ ADD COLUMN IF NOT EXISTS shop_reset_code_hash TEXT DEFAULT '';
 ALTER TABLE public.customers
 ADD COLUMN IF NOT EXISTS shop_reset_expires_at TIMESTAMP WITH TIME ZONE;
 
--- 7. Per-Customer Discount Allowance
+-- 7. Per-Customer Discount Allowance & Specific Percent
 ALTER TABLE public.customers
 ADD COLUMN IF NOT EXISTS allow_discount BOOLEAN DEFAULT true;
+
+ALTER TABLE public.customers
+ADD COLUMN IF NOT EXISTS discount_percent DECIMAL(5, 2) DEFAULT 0;
 

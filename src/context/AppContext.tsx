@@ -3245,17 +3245,32 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
         email: customerData.email || '',
         credit_limit: Number(customerData.credit_limit) || 0,
         loyalty_points: Number(customerData.loyalty_points) || 0,
-        outstanding_balance: Number(customerData.outstanding_balance) || 0
+        outstanding_balance: Number(customerData.outstanding_balance) || 0,
+        allow_discount: customerData.allow_discount !== false,
+        discount_percent: Math.max(0, Number(customerData.discount_percent || 0))
       };
       if (customerData.telegram_chat_id) {
         insertPayload.telegram_chat_id = customerData.telegram_chat_id;
       }
       
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from('customers')
         .insert(insertPayload)
         .select()
         .single();
+
+      if (error && (error.message?.includes('allow_discount') || error.message?.includes('discount_percent'))) {
+        const fallbackInsert = { ...insertPayload };
+        delete fallbackInsert.allow_discount;
+        delete fallbackInsert.discount_percent;
+        const retryInsert = await supabase
+          .from('customers')
+          .insert(fallbackInsert)
+          .select()
+          .single();
+        data = retryInsert.data;
+        error = retryInsert.error;
+      }
 
       if (error) {
         console.error('Supabase error adding customer:', error);
@@ -3312,6 +3327,8 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
         credit_limit: Number(customer.credit_limit) || 0,
         loyalty_points: Number(customer.loyalty_points) || 0,
         outstanding_balance: Number(customer.outstanding_balance) || 0,
+        allow_discount: customer.allow_discount !== false,
+        discount_percent: Math.max(0, Number(customer.discount_percent || 0)),
         updated_at: new Date().toISOString()
       };
       if (customer.code) {
@@ -3326,11 +3343,17 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
         .update(payload)
         .eq('id', customer.id);
 
-      // Defensive fallback if telegram_chat_id column is not in schema cache on older or delayed schema cache instances
-      if (error && error.message?.includes('telegram_chat_id')) {
-        console.warn('telegram_chat_id schema cache warning, retrying without telegram_chat_id:', error);
+      // Defensive fallback if optional columns are not in schema cache yet
+      if (error && (
+        error.message?.includes('telegram_chat_id') ||
+        error.message?.includes('allow_discount') ||
+        error.message?.includes('discount_percent')
+      )) {
+        console.warn('customers schema cache warning, retrying without missing optional columns:', error);
         const fallbackPayload = { ...payload };
-        delete fallbackPayload.telegram_chat_id;
+        if (error.message?.includes('telegram_chat_id')) delete fallbackPayload.telegram_chat_id;
+        if (error.message?.includes('allow_discount')) delete fallbackPayload.allow_discount;
+        if (error.message?.includes('discount_percent')) delete fallbackPayload.discount_percent;
         const retryResult = await supabase
           .from('customers')
           .update(fallbackPayload)

@@ -437,9 +437,12 @@ const POS = () => {
     const loyaltyDiscount = pointsToRedeem / loyaltyPointsValue;
     const afterLoyalty = Math.max(0, subtotalNoDiscount - loyaltyDiscount);
 
+    const liveCartCustomer = activeCart?.customer
+      ? (customers.find(c => c.id === activeCart.customer?.id) || activeCart.customer)
+      : null;
     const customerDiscountPercent =
-      activeCart?.customer && activeCart.customer.allow_discount !== false
-        ? Math.max(0, Number(activeCart.customer.discount_percent || 0))
+      liveCartCustomer && liveCartCustomer.allow_discount !== false
+        ? Math.max(0, Number(liveCartCustomer.discount_percent || 0))
         : 0;
     const customerDiscountAmount =
       customerDiscountPercent > 0
@@ -493,7 +496,10 @@ const POS = () => {
   const fridayDiscountEnabled = Boolean(settings.shop.fridayCashDiscountEnabled);
   const fridayDiscountPercent = Number(settings.shop.fridayCashDiscountPercent ?? 5);
   const fridayDiscountMinAmount = Number(settings.shop.fridayCashDiscountMinAmount ?? 200);
-  const customerAllowsDiscount = activeCart?.customer ? activeCart.customer.allow_discount !== false : true;
+  const liveActiveCustomer = activeCart?.customer
+    ? (customers.find(c => c.id === activeCart.customer?.id) || activeCart.customer)
+    : null;
+  const customerAllowsDiscount = liveActiveCustomer ? liveActiveCustomer.allow_discount !== false : true;
   const fridayCashDiscountEligible =
     fridayDiscountEnabled &&
     isFridayMaldives &&
@@ -1714,11 +1720,12 @@ const POS = () => {
 
             <Button 
               variant="outline" 
-              className="hidden xl:flex items-center gap-2 border-primary/20 text-primary hover:bg-primary/10 rounded-xl h-10 text-[10px] font-black"
+              size="icon"
+              className="hidden xl:flex items-center justify-center border-primary/20 text-primary hover:bg-primary/10 rounded-xl h-10 w-10"
               onClick={() => window.open('/customer-display', '_blank')}
+              title="Customer Display"
             >
               <MonitorPlay className="h-4 w-4" />
-              CUSTOMER DISPLAY
             </Button>
 
 
@@ -1748,19 +1755,6 @@ const POS = () => {
               </SelectContent>
             </Select>
 
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={() => { setShowFavoritesOnly(!showFavoritesOnly); setVisibleCatalogueCount(100); }}
-              className={cn(
-                "h-10 w-10 rounded-xl border border-border transition-all",
-                showFavoritesOnly ? "bg-yellow-500/20 text-yellow-500 hover:bg-yellow-500/30" : "bg-muted hover:bg-muted/80 text-muted-foreground"
-              )}
-              title="Favorites (ތަރި)"
-            >
-              <Heart className={cn("h-4 w-4", showFavoritesOnly ? "fill-current text-yellow-500" : "text-muted-foreground")} />
-            </Button>
-
             <Button
               variant="ghost"
               size="icon"
@@ -1777,6 +1771,19 @@ const POS = () => {
                   {unclaimedBankNotificationsCount}
                 </span>
               )}
+            </Button>
+
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => { setShowFavoritesOnly(!showFavoritesOnly); setVisibleCatalogueCount(100); }}
+              className={cn(
+                "h-10 w-10 rounded-xl border border-border transition-all",
+                showFavoritesOnly ? "bg-yellow-500/20 text-yellow-500 hover:bg-yellow-500/30" : "bg-muted hover:bg-muted/80 text-muted-foreground"
+              )}
+              title="Favorites (ތަރި)"
+            >
+              <Heart className={cn("h-4 w-4", showFavoritesOnly ? "fill-current text-yellow-500" : "text-muted-foreground")} />
             </Button>
 
             <Button

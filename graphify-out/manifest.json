@@ -709,9 +709,9 @@
     "semantic_hash": ""
   },
   "src/pages/CreditOutstanding.tsx": {
-    "mtime": 1794488165.4730153,
-    "seen": 1794490290.5190623,
-    "ast_hash": "dd59a71ad3ae70116e065aad95d8e8c9",
+    "mtime": 1796921200.694971,
+    "seen": 1796921243.7242281,
+    "ast_hash": "1db46b871d9f66a595ff377406814da9",
     "semantic_hash": ""
   },
   "src/pages/CustomerDisplay.tsx": {
@@ -775,9 +775,9 @@
     "semantic_hash": "a976bc2bdae4b91634d95b411e846b94"
   },
   "src/pages/POS.tsx": {
-    "mtime": 1795288959.32856,
-    "seen": 1795288961.7177882,
-    "ast_hash": "5c1b0fd66f86d33976883ed76d69f9b7",
+    "mtime": 1796921181.1497202,
+    "seen": 1796921243.725736,
+    "ast_hash": "61eaf245bc94e9a0f3c34f1f493998ab",
     "semantic_hash": ""
   },
   "src/pages/Products.tsx": {

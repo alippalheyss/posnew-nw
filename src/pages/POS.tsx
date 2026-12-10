@@ -409,6 +409,8 @@ const POS = () => {
   const [pointsToRedeem, setPointsToRedeem] = useState<number>(0);
   const [isLoyaltyRedemptionDialogOpen, setIsLoyaltyRedemptionDialogOpen] = useState(false);
   const [creditDialogStep, setCreditDialogStep] = useState<1 | 2>(1);
+  const [creditCustomerAlphaFilter, setCreditCustomerAlphaFilter] = useState<string>('ALL');
+  const [creditCustomerSortMode, setCreditCustomerSortMode] = useState<'frequent' | 'alpha'>('frequent');
   const [isExpiryDialogOpen, setIsExpiryDialogOpen] = useState(false);
   const [expiryDiscountPercent, setExpiryDiscountPercent] = useState<number>(20);
   const [expiryDropPrice, setExpiryDropPrice] = useState<number>(0);
@@ -2893,8 +2895,28 @@ const POS = () => {
                   const term = customerSearchTerm.trim();
                   const termMatchesAnyCode = term.length > 0 && customers.some(c => matchesCustomerCode(c, term));
 
+                  // Collect available starting letters for quick alphabetic filtering
+                  const initialSet = new Set<string>();
+                  customers.forEach((c) => {
+                    const enFirst = (c.name_en || '').trim().charAt(0).toUpperCase();
+                    if (/^[A-Z]$/.test(enFirst)) initialSet.add(enFirst);
+                    const dvFirst = (c.name_dv || '').trim().charAt(0);
+                    if (dvFirst && !/^[A-Za-z0-9]$/.test(dvFirst)) initialSet.add(dvFirst);
+                  });
+                  const availableInitials = Array.from(initialSet).sort((a, b) => {
+                    const aEn = /^[A-Z]$/.test(a);
+                    const bEn = /^[A-Z]$/.test(b);
+                    if (aEn !== bEn) return aEn ? -1 : 1;
+                    return a.localeCompare(b);
+                  });
+
                   // Filter customers: if searching by code, DO NOT match phone numbers!
                   const filteredCustomers = customers.filter(c => {
+                    if (creditCustomerAlphaFilter !== 'ALL') {
+                      const enStarts = (c.name_en || '').trim().toUpperCase().startsWith(creditCustomerAlphaFilter);
+                      const dvStarts = (c.name_dv || '').trim().startsWith(creditCustomerAlphaFilter);
+                      if (!enStarts && !dvStarts) return false;
+                    }
                     if (!term) return true;
                     const matchesCode = matchesCustomerCode(c, term);
                     const matchesName = (c.name_dv || '').toLowerCase().includes(term.toLowerCase()) ||
@@ -2907,7 +2929,7 @@ const POS = () => {
 
                   // Sort customers:
                   // 1. Exact/best code match if searching
-                  // 2. Customers who often take credit first!
+                  // 2. Alphabetical mode OR credit usage frequency
                   filteredCustomers.sort((a, b) => {
                     if (term) {
                       const aCode = matchesCustomerCode(a, term);
@@ -2923,6 +2945,14 @@ const POS = () => {
                         if (aExact && !bExact) return -1;
                         if (!aExact && bExact) return 1;
                       }
+                    }
+
+                    if (creditCustomerSortMode === 'alpha') {
+                      return (a.name_en || a.name_dv || '').localeCompare(
+                        b.name_en || b.name_dv || '',
+                        undefined,
+                        { sensitivity: 'base' }
+                      );
                     }
 
                     // Score based on credit usage frequency and outstanding balance
@@ -2978,6 +3008,15 @@ const POS = () => {
                           />
                         </div>
                         <Button
+                          type="button"
+                          variant={creditCustomerSortMode === 'alpha' ? 'default' : 'outline'}
+                          onClick={() => setCreditCustomerSortMode(prev => prev === 'alpha' ? 'frequent' : 'alpha')}
+                          className="h-11 px-3 rounded-xl font-black text-xs shrink-0"
+                          title={creditCustomerSortMode === 'alpha' ? 'Sorted A–Z (click for Frequent)' : 'Sorted by Frequent (click for A–Z)'}
+                        >
+                          {creditCustomerSortMode === 'alpha' ? 'A–Z' : 'Top'}
+                        </Button>
+                        <Button
                           variant="outline"
                           size="icon"
                           onClick={() => setIsAddCustomerDialogOpen(true)}
@@ -2987,6 +3026,38 @@ const POS = () => {
                           <UserPlus className="h-5 w-5" />
                         </Button>
                       </div>
+
+                      {availableInitials.length > 0 && (
+                        <div className="flex items-center gap-1 overflow-x-auto pb-1 no-scrollbar" dir="ltr">
+                          <button
+                            type="button"
+                            onClick={() => setCreditCustomerAlphaFilter('ALL')}
+                            className={cn(
+                              "px-2.5 py-1 rounded-lg text-[11px] font-black shrink-0 border transition-colors",
+                              creditCustomerAlphaFilter === 'ALL'
+                                ? "bg-primary text-primary-foreground border-primary"
+                                : "bg-muted/50 text-muted-foreground border-border hover:text-foreground hover:bg-muted"
+                            )}
+                          >
+                            All
+                          </button>
+                          {availableInitials.map((letter) => (
+                            <button
+                              key={letter}
+                              type="button"
+                              onClick={() => setCreditCustomerAlphaFilter(prev => prev === letter ? 'ALL' : letter)}
+                              className={cn(
+                                "min-w-[28px] px-2 py-1 rounded-lg text-[11px] font-black shrink-0 border transition-colors",
+                                creditCustomerAlphaFilter === letter
+                                  ? "bg-primary text-primary-foreground border-primary"
+                                  : "bg-muted/50 text-muted-foreground border-border hover:text-foreground hover:bg-muted"
+                              )}
+                            >
+                              {letter}
+                            </button>
+                          ))}
+                        </div>
+                      )}
 
                       <ScrollArea className="h-[340px] pr-2 custom-scrollbar">
                         {filteredCustomers.length === 0 ? (

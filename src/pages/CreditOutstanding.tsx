@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Search, History, DollarSign, ShoppingBag, PlusCircle, Download, FileText, User, Activity, TrendingDown, Clock, CheckCircle2, AlertCircle, Edit, Trash2, X, Filter, ArrowUpDown, RotateCw, Printer, Eye, EyeOff } from 'lucide-react';
+import { Search, History, DollarSign, ShoppingBag, PlusCircle, Download, FileText, User, Activity, TrendingDown, Clock, CheckCircle2, AlertCircle, Edit, Trash2, X, Filter, ArrowUpDown, RotateCw, Printer, Eye, EyeOff, LayoutGrid, List } from 'lucide-react';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -123,6 +123,7 @@ const CreditOutstanding = () => {
   const [customMinAmount, setCustomMinAmount] = usePersistedState<string>('credit_outstanding_min_amount', '');
   const [customMaxAmount, setCustomMaxAmount] = usePersistedState<string>('credit_outstanding_max_amount', '');
   const [sortBy, setSortBy] = usePersistedState<'due_desc' | 'due_asc' | 'name_asc' | 'code_asc'>('credit_outstanding_sort_by', 'due_desc');
+  const [viewMode, setViewMode] = usePersistedState<'cards' | 'list'>('credit_outstanding_view_mode', 'cards');
 
   const filteredCustomers = useMemo(() => {
     return customers.filter(customer => {
@@ -1355,16 +1356,46 @@ const CreditOutstanding = () => {
               </Button>
             )}
 
-            <div className="hidden md:flex items-center gap-2 ml-auto pl-2 text-xs text-muted-foreground">
-              <span>
+            <div className="flex items-center gap-2 ml-auto pl-2 text-xs text-muted-foreground">
+              <span className="hidden md:inline">
                 Showing <strong className="text-foreground tabular-nums">{filteredCustomers.length}</strong> /{' '}
                 <strong className="text-foreground tabular-nums">{customers.length}</strong>
               </span>
               {amountFilter !== 'all' && (
-                <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-md font-bold uppercase tracking-wider">
+                <span className="hidden md:inline text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-md font-bold uppercase tracking-wider">
                   {amountFilter === 'has_due' ? 'Active Due > 0' : amountFilter.toUpperCase()}
                 </span>
               )}
+              <div className="inline-flex items-center rounded-lg border border-border bg-background p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('cards')}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-bold transition-colors",
+                    viewMode === 'cards'
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                  title="Cards View"
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" />
+                  <span>Cards</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('list')}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-bold transition-colors",
+                    viewMode === 'list'
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                  title="List View"
+                >
+                  <List className="h-3.5 w-3.5" />
+                  <span>List</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -1394,6 +1425,7 @@ const CreditOutstanding = () => {
 
       {/* Customers List */}
       <ScrollArea className="flex-1 custom-scrollbar">
+        {viewMode === 'cards' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 pb-8" dir="ltr">
           {filteredCustomers.slice(0, visibleCount).map((customer) => {
             const due = Number(customer.outstanding_balance || 0);
@@ -1639,6 +1671,180 @@ const CreditOutstanding = () => {
             );
           })}
         </div>
+        ) : (
+        <div className="bg-card border border-border rounded-xl overflow-hidden divide-y divide-border mb-8" dir="ltr">
+          {filteredCustomers.slice(0, visibleCount).map((customer) => {
+            const due = Number(customer.outstanding_balance || 0);
+            const limit = Number(customer.credit_limit || 0);
+            const usagePct = limit > 0 ? Math.round((due / limit) * 100) : 0;
+            const isOverLimit = limit > 0 && due > limit;
+            const isNearLimit = limit > 0 && due >= limit * 0.9;
+            const isRevealed = revealedTotals.has(customer.id);
+            const initials = (customer.name_en || customer.name_dv || 'C')
+              .trim()
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((w) => w[0])
+              .join('')
+              .toUpperCase();
+            const meta = debtMeta.get(customer.id);
+            const oldestDays = meta ? meta.oldestDays : null;
+            const invoiceCount = meta ? meta.count : 0;
+            const sev =
+              due <= 0
+                ? { border: 'border-l-emerald-500', chip: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400', label: 'Settled' }
+                : oldestDays === null || oldestDays <= 14
+                  ? { border: 'border-l-blue-500', chip: 'bg-blue-500/10 text-blue-600 dark:text-blue-400', label: 'Current' }
+                  : oldestDays <= 30
+                    ? { border: 'border-l-amber-500', chip: 'bg-amber-500/10 text-amber-600 dark:text-amber-400', label: 'Aging' }
+                    : oldestDays <= 60
+                      ? { border: 'border-l-orange-500', chip: 'bg-orange-500/10 text-orange-600 dark:text-orange-400', label: 'Overdue' }
+                      : { border: 'border-l-red-500', chip: 'bg-red-500/10 text-red-600 dark:text-red-400', label: 'Critical' };
+
+            return (
+              <div
+                key={customer.id}
+                className={cn(
+                  "flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-4 py-3 border-l-4 hover:bg-muted/40 transition-colors",
+                  sev.border
+                )}
+              >
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center font-black text-xs shrink-0", sev.chip)}>
+                    {initials || <User className="h-4 w-4" />}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-mono text-[10px] font-bold text-muted-foreground bg-muted px-1.5 py-0.5 rounded-md uppercase tracking-wider shrink-0">
+                        #{customer.code}
+                      </span>
+                      <span className={cn("text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md", sev.chip)}>
+                        {sev.label}
+                      </span>
+                      {isNearLimit && (
+                        <Badge className="bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30 text-[10px] font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wider flex items-center gap-1">
+                          <AlertCircle className="h-3 w-3" />
+                          {usagePct}% LIMIT
+                        </Badge>
+                      )}
+                      <span className="text-[11px] text-muted-foreground font-medium ml-1">
+                        {invoiceCount} inv{oldestDays !== null ? ` • ${oldestDays}d` : ''}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline gap-2 flex-wrap mt-0.5">
+                      <span className="text-sm font-black text-foreground truncate">{customer.name_en || customer.name_dv}</span>
+                      {customer.name_dv && (
+                        <span className="text-xs text-muted-foreground font-faruma truncate" dir="rtl">{customer.name_dv}</span>
+                      )}
+                      {customer.phone && (
+                        <span className="text-[11px] font-mono text-muted-foreground tabular-nums">📞 {customer.phone}</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3 shrink-0">
+                  <div
+                    onClick={() => toggleTotalReveal(customer.id)}
+                    className="cursor-pointer select-none px-3 py-1.5 rounded-lg bg-muted/40 border border-border hover:bg-muted/60 transition-colors min-w-[145px]"
+                    title={isRevealed ? "Click to hide balance" : "Click to reveal balance"}
+                  >
+                    <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      <span>Due</span>
+                      {isRevealed ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                    </div>
+                    <div
+                      className={cn(
+                        "text-base font-black tabular-nums tracking-tight",
+                        isOverLimit ? "text-red-600 dark:text-red-400" : due > 0 ? "text-foreground" : "text-emerald-600 dark:text-emerald-400",
+                        !isRevealed && "blur-sm select-none"
+                      )}
+                    >
+                      {settings.shop.currency} {due.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </div>
+                    <div className="text-[10px] text-muted-foreground font-mono">
+                      Limit: {settings.shop.currency} {limit.toFixed(0)} ({usagePct}%)
+                    </div>
+                  </div>
+
+                  <div className="flex items-center flex-wrap gap-1.5">
+                    <Button
+                      size="sm"
+                      onClick={() => handleSettlePaymentClick(customer)}
+                      className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-black h-8 rounded-lg uppercase px-2.5 gap-1"
+                    >
+                      <DollarSign className="h-3.5 w-3.5" />
+                      <span>Settle</span>
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleViewSettlementHistory(customer)}
+                      className="bg-card hover:bg-muted text-foreground text-xs font-bold h-8 rounded-lg border-border uppercase px-2.5"
+                    >
+                      History
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleViewCreditPurchases(customer)}
+                      className="bg-card hover:bg-muted text-foreground text-xs font-bold h-8 rounded-lg border-border uppercase px-2.5 gap-1"
+                    >
+                      <ShoppingBag className="h-3.5 w-3.5" />
+                      <span>Details</span>
+                    </Button>
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => handleOpenPdfPreview(customer)}
+                      className="h-8 w-8 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400"
+                      title="PDF Statement"
+                    >
+                      <FileText className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => handlePrintCustomerTotal(customer)}
+                      className="h-8 w-8 rounded-lg bg-muted hover:bg-primary hover:text-primary-foreground text-muted-foreground"
+                      title="Print Total Slip"
+                    >
+                      <Printer className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => handleSendCustomerTelegram(customer)}
+                      disabled={isSendingTelegram === customer.id}
+                      className="h-8 w-8 rounded-lg bg-[#229ED9]/10 hover:bg-[#229ED9]/20 text-[#229ED9]"
+                      title={customer.telegram_chat_id ? 'Send via Telegram' : 'Link Telegram'}
+                    >
+                      {isSendingTelegram === customer.id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <TelegramIcon className="h-3.5 w-3.5 fill-current" />
+                      )}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => handleShareCustomerViber(customer)}
+                      className="h-8 w-8 rounded-lg bg-[#7360F2]/10 hover:bg-[#7360F2]/20 text-[#7360F2]"
+                      title="Send via Viber"
+                    >
+                      <ViberIcon className="h-3.5 w-3.5 fill-current" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        )}
         {filteredCustomers.length > visibleCount && (
           <div className="flex justify-center pb-8">
             <Button

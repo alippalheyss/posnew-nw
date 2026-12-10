@@ -78,7 +78,7 @@ const Customers = () => {
       }
       const matchesCode = matchesCustomerCode(customer, term);
       const matchesName = (customer.name_dv || '').toLowerCase().includes(term) ||
-                          (customer.name_en || '').toLowerCase().includes(term);
+        (customer.name_en || '').toLowerCase().includes(term);
       const matchesPhone = !termMatchesAnyCode && term.length >= 6 && (customer.phone || '').includes(term);
 
       return matchesCode || matchesName || matchesPhone;
@@ -294,7 +294,7 @@ const Customers = () => {
             </div>
           </div>
 
-          <Button 
+          <Button
             variant="outline"
             size="sm"
             onClick={() => refreshCustomers(true)}
@@ -303,7 +303,7 @@ const Customers = () => {
             <RefreshCcw className="h-3.5 w-3.5" />
             <span>Sync</span>
           </Button>
-          <Button 
+          <Button
             size="sm"
             onClick={() => setIsAddCustomerDialogOpen(true)}
             className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground h-9 px-4 rounded-xl font-black text-xs shadow-sm"
@@ -319,7 +319,7 @@ const Customers = () => {
         {/* Search Input */}
         <div className="relative flex-1">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-          <Input 
+          <Input
             dir="auto"
             placeholder={
               filterType === 'BY_NAME'
@@ -752,7 +752,7 @@ const Customers = () => {
                     </div>
                   )}
 
-                  <Button 
+                  <Button
                     type="button"
                     size="sm"
                     onClick={() => handleEditClick(customer)}
@@ -825,7 +825,7 @@ const Customers = () => {
                   id="customerCode"
                   dir="ltr"
                   value={editingCustomer?.code || ''}
-                  readOnly 
+                  readOnly
                   className="text-left h-11 bg-muted border-border rounded-lg opacity-70 font-mono"
                 />
               </div>
@@ -944,8 +944,8 @@ const Customers = () => {
             >
               {renderBoth('cancel')}
             </Button>
-            <Button 
-              onClick={handleSaveCustomer} 
+            <Button
+              onClick={handleSaveCustomer}
               disabled={isSavingCustomer || !editingCustomer}
               className="flex-1 h-11 bg-primary hover:bg-primary/90 text-primary-foreground font-black rounded-lg shadow-sm transition-colors"
             >

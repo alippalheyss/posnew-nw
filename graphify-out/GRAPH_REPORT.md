@@ -1,7 +1,7 @@
-# Graph Report - sleepymeerkatglow-main  (2026-11-22)
+# Graph Report - sleepymeerkatglow-main  (2026-12-10)
 
 ## Corpus Check
-- 183 files · ~492,527 words
+- 183 files · ~493,520 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 3, .ico 3, .css 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `51fc225e`
+- Built from commit: `ce994adc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -347,15 +347,15 @@ Nodes (3): x64, firstOrDefaultFilePatterns, nodeModuleFilePatterns
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `cn()` connect `cn` to `Layout.tsx`, `AddCreditSaleDialog.tsx`, `Shop.tsx`, `OnlineOrdersDialog.tsx`, `sidebar.tsx`, `App.tsx`, `pagination.tsx`, `drawer.tsx`, `carousel.tsx`, `form.tsx`, `chart.tsx`, `sheet.tsx`, `breadcrumb.tsx`, `DailySales.tsx`, `navigation-menu.tsx`, `telegramService.ts`, `hooks/use-toast.ts`, `class-variance-authority`, `StockAudit.tsx`, `Button`, `slider.tsx`, `dropdown-menu.tsx`?**
-  _High betweenness centrality (0.200) - this node is a cross-community bridge._
+  _High betweenness centrality (0.210) - this node is a cross-community bridge._
 - **Should `AddCreditSaleDialog.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.11088709677419355 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `Layout.tsx` to `AddCreditSaleDialog.tsx`, `AppContext.tsx`, `cn`, `dependencies`, `Shop.tsx`, `OnlineOrdersDialog.tsx`, `sidebar.tsx`, `package.json`, `App.tsx`, `AppProviderWithPriceDialog.tsx`, `pagination.tsx`, `drawer.tsx`, `carousel.tsx`, `form.tsx`, `chart.tsx`, `sheet.tsx`, `breadcrumb.tsx`, `DailySales.tsx`, `AuthContext.tsx`, `navigation-menu.tsx`, `telegramService.ts`, `hooks/use-toast.ts`, `class-variance-authority`, `ErrorBoundary`, `StockAudit.tsx`, `Button`, `slider.tsx`, `ThemeProvider.tsx`, `dropdown-menu.tsx`?**
-  _High betweenness centrality (0.116) - this node is a cross-community bridge._
+  _High betweenness centrality (0.117) - this node is a cross-community bridge._
 - **Should `AppContext.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.09230769230769231 - nodes in this community are weakly interconnected._
-- **Why does `@supabase/supabase-js` connect `restore-to-new-supabase.mjs` to `package.json`, `telegram-webhook.ts`, `AuthContext.tsx`, `supabase.ts`?**
-  _High betweenness centrality (0.053) - this node is a cross-community bridge._
+- **Why does `lucide-react` connect `Button` to `Layout.tsx`, `AddCreditSaleDialog.tsx`, `cn`, `dependencies`, `Shop.tsx`, `OnlineOrdersDialog.tsx`, `sidebar.tsx`, `package.json`, `App.tsx`, `pagination.tsx`, `carousel.tsx`, `sheet.tsx`, `breadcrumb.tsx`, `DailySales.tsx`, `navigation-menu.tsx`, `telegramService.ts`, `hooks/use-toast.ts`, `ErrorBoundary`, `StockAudit.tsx`, `dropdown-menu.tsx`?**
+  _High betweenness centrality (0.042) - this node is a cross-community bridge._
 - **Should `cn` be split into smaller, more focused modules?**
   _Cohesion score 0.06568832983927324 - nodes in this community are weakly interconnected._
 - **Should `dependencies` be split into smaller, more focused modules?**

@@ -298,12 +298,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 if (stored) localUsers = JSON.parse(stored);
             } catch (e) {}
 
-            // 5. Merge all sources, deduplicate by ID/username, and filter out deleted IDs
+            // 5. Merge all sources, deduplicate by username (case-insensitive) and ID, and filter out deleted IDs
             const userMap = new Map<string, User>();
             [...dbUsers, ...settingsUsers, ...localUsers].forEach(u => {
-                if (u && u.id && !deletedIds.includes(u.id)) {
-                    const existing = userMap.get(u.id);
-                    userMap.set(u.id, {
+                if (u && u.id && u.username && !deletedIds.includes(u.id)) {
+                    const key = u.username.trim().toLowerCase();
+                    const existing = userMap.get(key);
+                    userMap.set(key, {
+                        ...(existing || {}),
                         ...u,
                         password: u.password || existing?.password || ''
                     });
@@ -348,32 +350,32 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             );
 
             if (matchedUser) {
-                // If user has stored password, check it
+                // If user has stored password, verify it; if password is empty (e.g. from public.users only), verify via Supabase Auth below
                 if (matchedUser.password) {
                     const storedPass = matchedUser.password.trim();
                     if (storedPass !== cleanPassword && storedPass !== securePass) {
                         console.warn('Password mismatch for user:', cleanUsername);
                         return false;
                     }
+
+                    const activeUser: User = {
+                        ...matchedUser,
+                        lastLogin: new Date().toISOString()
+                    };
+
+                    setCurrentUser(activeUser);
+                    localStorage.setItem('pos_active_user', JSON.stringify(activeUser));
+
+                    // Background Supabase Auth sign in attempt (fire-and-forget)
+                    try {
+                        supabase.auth.signInWithPassword({
+                            email,
+                            password: securePass,
+                        }).catch(() => {});
+                    } catch (e) {}
+
+                    return true;
                 }
-
-                const activeUser: User = {
-                    ...matchedUser,
-                    lastLogin: new Date().toISOString()
-                };
-
-                setCurrentUser(activeUser);
-                localStorage.setItem('pos_active_user', JSON.stringify(activeUser));
-
-                // Background Supabase Auth sign in attempt (fire-and-forget)
-                try {
-                    supabase.auth.signInWithPassword({
-                        email,
-                        password: securePass,
-                    }).catch(() => {});
-                } catch (e) {}
-
-                return true;
             }
 
             // 3. Fallback: Try Supabase Auth direct login
@@ -516,9 +518,17 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 };
 
                 if (existing?.id) {
-                    await supabase.from('settings').update(payload).eq('id', existing.id);
+                    const { error: updErr } = await supabase.from('settings').update(payload).eq('id', existing.id);
+                    if (updErr) console.warn('Error updating app_users in settings:', updErr);
                 } else {
-                    await supabase.from('settings').insert({ ...payload, id: crypto.randomUUID(), user_id: DEFAULT_SETTINGS_USER_ID });
+                    const { data: sessionData } = await supabase.auth.getSession();
+                    const ownerId = sessionData?.session?.user?.id || DEFAULT_SETTINGS_USER_ID;
+                    const { error: insErr } = await supabase.from('settings').insert({ ...payload, id: crypto.randomUUID(), user_id: ownerId });
+                    if (insErr) {
+                        // Retry with null user_id if foreign key constraint rejects DEFAULT_SETTINGS_USER_ID
+                        const { error: retryErr } = await supabase.from('settings').insert({ ...payload, id: crypto.randomUUID(), user_id: null });
+                        if (retryErr) console.warn('Error inserting app_users into settings:', retryErr);
+                    }
                 }
             } catch (settingsErr) {
                 console.warn('Note saving users to Supabase settings:', settingsErr);
@@ -578,9 +588,17 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 };
 
                 if (existing?.id) {
-                    await supabase.from('settings').update(payload).eq('id', existing.id);
+                    const { error: updErr } = await supabase.from('settings').update(payload).eq('id', existing.id);
+                    if (updErr) console.warn('Error updating app_users in settings:', updErr);
                 } else {
-                    await supabase.from('settings').insert({ ...payload, id: crypto.randomUUID(), user_id: DEFAULT_SETTINGS_USER_ID });
+                    const { data: sessionData } = await supabase.auth.getSession();
+                    const ownerId = sessionData?.session?.user?.id || DEFAULT_SETTINGS_USER_ID;
+                    const { error: insErr } = await supabase.from('settings').insert({ ...payload, id: crypto.randomUUID(), user_id: ownerId });
+                    if (insErr) {
+                        // Retry with null user_id if foreign key constraint rejects DEFAULT_SETTINGS_USER_ID
+                        const { error: retryErr } = await supabase.from('settings').insert({ ...payload, id: crypto.randomUUID(), user_id: null });
+                        if (retryErr) console.warn('Error inserting app_users into settings:', retryErr);
+                    }
                 }
             } catch (settingsErr) {
                 console.warn('Note updating settings app_users:', settingsErr);
@@ -651,9 +669,17 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 };
 
                 if (existing?.id) {
-                    await supabase.from('settings').update(payload).eq('id', existing.id);
+                    const { error: updErr } = await supabase.from('settings').update(payload).eq('id', existing.id);
+                    if (updErr) console.warn('Error updating app_users in settings:', updErr);
                 } else {
-                    await supabase.from('settings').insert({ ...payload, id: crypto.randomUUID(), user_id: DEFAULT_SETTINGS_USER_ID });
+                    const { data: sessionData } = await supabase.auth.getSession();
+                    const ownerId = sessionData?.session?.user?.id || DEFAULT_SETTINGS_USER_ID;
+                    const { error: insErr } = await supabase.from('settings').insert({ ...payload, id: crypto.randomUUID(), user_id: ownerId });
+                    if (insErr) {
+                        // Retry with null user_id if foreign key constraint rejects DEFAULT_SETTINGS_USER_ID
+                        const { error: retryErr } = await supabase.from('settings').insert({ ...payload, id: crypto.randomUUID(), user_id: null });
+                        if (retryErr) console.warn('Error inserting app_users into settings:', retryErr);
+                    }
                 }
             } catch (settingsErr) {
                 console.warn('Note updating settings on delete:', settingsErr);

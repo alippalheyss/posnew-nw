@@ -112,12 +112,15 @@ CREATE TABLE IF NOT EXISTS public.purchases (
 -- Create settings table
 CREATE TABLE IF NOT EXISTS public.settings (
     id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-    user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
+    user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
     category TEXT NOT NULL,
     settings JSONB NOT NULL DEFAULT '{}',
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     UNIQUE(user_id, category)
 );
+
+-- Allow app-level shared settings (like app_users, bank alerts) without requiring an auth.users FK
+ALTER TABLE public.settings ALTER COLUMN user_id DROP NOT NULL;
 
 -- Create expenses table
 CREATE TABLE IF NOT EXISTS public.expenses (
@@ -183,13 +186,16 @@ ALTER TABLE public.expenses ENABLE ROW LEVEL SECURITY;
 -- Note: You may want to customize these policies based on your security requirements
 
 -- Users policies
+DROP POLICY IF EXISTS "Allow authenticated users to read users" ON public.users;
 CREATE POLICY "Allow authenticated users to read users" ON public.users
     FOR SELECT USING (auth.role() = 'authenticated');
 
+DROP POLICY IF EXISTS "Allow authenticated users to update their own user" ON public.users;
 CREATE POLICY "Allow authenticated users to update their own user" ON public.users
     FOR UPDATE USING (auth.uid() = id);
 
 -- Products policies
+DROP POLICY IF EXISTS "Allow authenticated users full access to products" ON public.products;
 CREATE POLICY "Allow authenticated users full access to products" ON public.products
     FOR ALL USING (auth.role() = 'authenticated');
 
@@ -200,10 +206,12 @@ CREATE POLICY "Allow all access to customers" ON public.customers
     FOR ALL USING (true) WITH CHECK (true);
 
 -- Settlements policies
+DROP POLICY IF EXISTS "Allow authenticated users full access to settlements" ON public.settlements;
 CREATE POLICY "Allow authenticated users full access to settlements" ON public.settlements
     FOR ALL USING (auth.role() = 'authenticated');
 
 -- Sales policies
+DROP POLICY IF EXISTS "Allow authenticated users full access to sales" ON public.sales;
 CREATE POLICY "Allow authenticated users full access to sales" ON public.sales
     FOR ALL USING (auth.role() = 'authenticated');
 
@@ -222,6 +230,7 @@ CREATE POLICY "Allow all access to purchases" ON public.purchases
 GRANT ALL ON TABLE public.purchases TO anon, authenticated;
 
 -- Expenses policies
+DROP POLICY IF EXISTS "Allow authenticated users full access to expenses" ON public.expenses;
 CREATE POLICY "Allow authenticated users full access to expenses" ON public.expenses
     FOR ALL USING (auth.role() = 'authenticated');
 
@@ -273,6 +282,7 @@ CREATE TABLE IF NOT EXISTS public.expenses (
 );
 
 ALTER TABLE public.expenses ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all access to expenses" ON public.expenses;
 CREATE POLICY "Allow all access to expenses" ON public.expenses FOR ALL USING (true) WITH CHECK (true);
 
 -- Create transfer_slips table
@@ -298,6 +308,7 @@ CREATE INDEX IF NOT EXISTS idx_transfer_slips_status ON public.transfer_slips(st
 CREATE INDEX IF NOT EXISTS idx_transfer_slips_customer ON public.transfer_slips(customer_id);
 
 ALTER TABLE public.transfer_slips ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all access to transfer_slips" ON public.transfer_slips;
 CREATE POLICY "Allow all access to transfer_slips" ON public.transfer_slips FOR ALL USING (true) WITH CHECK (true);
 
 -- Grant necessary permissions

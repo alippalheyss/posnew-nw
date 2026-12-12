@@ -248,18 +248,20 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             // 2. Fetch from settings table (app_users) - Cloud sync for all devices
             let settingsUsers: User[] = [];
             try {
-                const { data: settingsRow, error } = await supabase
+                const { data: settingsRows, error } = await supabase
                     .from('settings')
-                    .select('id, category, settings')
+                    .select('id, category, settings, updated_at')
                     .eq('category', 'app_users')
-                    .maybeSingle();
+                    .order('updated_at', { ascending: false });
 
-                if (!error && settingsRow?.settings) {
-                    const raw = settingsRow.settings as any;
-                    if (Array.isArray(raw)) {
-                        settingsUsers = raw;
-                    } else if (raw.users && Array.isArray(raw.users)) {
-                        settingsUsers = raw.users;
+                if (!error && Array.isArray(settingsRows)) {
+                    for (const row of settingsRows) {
+                        const raw = row?.settings as any;
+                        if (Array.isArray(raw)) {
+                            settingsUsers.push(...raw);
+                        } else if (raw?.users && Array.isArray(raw.users)) {
+                            settingsUsers.push(...raw.users);
+                        }
                     }
                 }
             } catch (err) {
@@ -365,15 +367,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
                     setCurrentUser(activeUser);
                     localStorage.setItem('pos_active_user', JSON.stringify(activeUser));
-
-                    // Background Supabase Auth sign in attempt (fire-and-forget)
-                    try {
-                        supabase.auth.signInWithPassword({
-                            email,
-                            password: securePass,
-                        }).catch(() => {});
-                    } catch (e) {}
-
                     return true;
                 }
             }
@@ -505,11 +498,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
             // 3. Save into Supabase settings table (Cloud-synchronized for all mobiles)
             try {
-                const { data: existing } = await supabase
+                const { data: existingRows } = await supabase
                     .from('settings')
                     .select('id')
                     .eq('category', 'app_users')
-                    .maybeSingle();
+                    .order('updated_at', { ascending: false })
+                    .limit(1);
+                const existing = existingRows?.[0];
 
                 const payload = {
                     category: 'app_users',
@@ -575,11 +570,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
             // Save to settings table
             try {
-                const { data: existing } = await supabase
+                const { data: existingRows } = await supabase
                     .from('settings')
                     .select('id')
                     .eq('category', 'app_users')
-                    .maybeSingle();
+                    .order('updated_at', { ascending: false })
+                    .limit(1);
+                const existing = existingRows?.[0];
 
                 const payload = {
                     category: 'app_users',
@@ -656,11 +653,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
             // 3. Save updated users into settings table
             try {
-                const { data: existing } = await supabase
+                const { data: existingRows } = await supabase
                     .from('settings')
                     .select('id')
                     .eq('category', 'app_users')
-                    .maybeSingle();
+                    .order('updated_at', { ascending: false })
+                    .limit(1);
+                const existing = existingRows?.[0];
 
                 const payload = {
                     category: 'app_users',

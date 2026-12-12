@@ -637,9 +637,9 @@
     "semantic_hash": ""
   },
   "src/context/AuthContext.tsx": {
-    "mtime": 1797081348.4981668,
-    "seen": 1797081387.483745,
-    "ast_hash": "1f47d5f65036bc7def6cdc67583d828e",
+    "mtime": 1797082399.3766794,
+    "seen": 1797082413.9974005,
+    "ast_hash": "5167b59e9ddf3e54cad5c22ddc6baf73",
     "semantic_hash": ""
   },
   "src/hooks/use-mobile.tsx": {

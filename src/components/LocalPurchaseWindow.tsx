@@ -775,11 +775,11 @@ const LocalPurchaseWindow = () => {
                           >
                             <div className="min-w-0 flex-1 pr-2">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <p className="font-black text-slate-900 dark:text-slate-100 text-xs truncate">
+                                <p className="font-sans font-black text-slate-900 dark:text-slate-100 text-xs break-words whitespace-normal leading-snug">
                                   {selectedProd.name_en || selectedProd.name_dv}
                                 </p>
                                 {selectedProd.name_dv && selectedProd.name_en && (
-                                  <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                  <span className="text-[11px] font-faruma text-slate-500 dark:text-slate-400 break-words whitespace-normal" dir="rtl">
                                     ({selectedProd.name_dv})
                                   </span>
                                 )}
@@ -831,8 +831,8 @@ const LocalPurchaseWindow = () => {
                                       onClick={() => handleProductSelect(item.id, p)}
                                       className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg cursor-pointer flex items-center justify-between gap-2 border-b border-slate-100/60 dark:border-slate-800/50 last:border-none transition-colors"
                                     >
-                                      <div className="min-w-0">
-                                        <p className="font-bold text-xs text-slate-900 dark:text-slate-100 truncate">
+                                      <div className="min-w-0 flex-1">
+                                        <p className="font-sans font-bold text-xs text-slate-900 dark:text-slate-100 break-words whitespace-normal leading-snug">
                                           {p.name_en || p.name_dv} {p.name_dv ? `(${p.name_dv})` : ''}
                                         </p>
                                         <p className="text-[10px] text-slate-400 font-mono truncate">
@@ -1130,11 +1130,11 @@ const LocalPurchaseWindow = () => {
                       </span>
                     )}
                   </div>
-                  <h4 className="font-black text-sm sm:text-base text-slate-900 dark:text-white line-clamp-1 mt-0.5">
+                  <h4 className="font-sans font-black text-sm sm:text-base text-slate-900 dark:text-white break-words whitespace-normal leading-snug mt-0.5">
                     {quickEntryProduct.name_en || quickEntryProduct.name_dv}
                   </h4>
                   {quickEntryProduct.name_dv && (
-                    <p className="text-xs font-bold text-slate-500 dark:text-slate-400 line-clamp-1">
+                    <p className="text-xs font-faruma font-bold text-slate-500 dark:text-slate-400 break-words whitespace-normal leading-snug" dir="rtl">
                       {quickEntryProduct.name_dv}
                     </p>
                   )}
@@ -1429,7 +1429,7 @@ const LocalPurchaseWindow = () => {
                       key={prod.id}
                       onClick={() => handleAddProductFromCatalog(prod)}
                       className={cn(
-                        "p-3 rounded-xl border cursor-pointer transition-all flex flex-col justify-between group active:scale-[0.98]",
+                        "p-3 min-w-0 rounded-xl border cursor-pointer transition-all flex flex-col justify-between group active:scale-[0.98]",
                         existingInBill
                           ? "bg-primary/5 border-primary/40 hover:border-primary"
                           : "bg-white dark:bg-slate-900 hover:bg-primary/5 border-slate-200/80 dark:border-slate-800 hover:border-primary/40 shadow-2xs"
@@ -1461,12 +1461,23 @@ const LocalPurchaseWindow = () => {
                           )}
                         </div>
 
-                        <p className="font-black text-xs text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors line-clamp-1">
-                          {prod.name_en || prod.name_dv}
+                        <p
+                          className="font-sans font-black text-xs text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors break-words whitespace-normal leading-snug"
+                          title={prod.name_en?.trim() || prod.name_dv?.trim() || ''}
+                        >
+                          {prod.name_en?.trim() || prod.name_dv?.trim() || prod.item_code || 'Unnamed Product'}
                         </p>
-                        <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
-                          {prod.name_dv || prod.item_code || '—'}
-                        </p>
+                        {(prod.name_dv?.trim() || prod.item_code) && (
+                          <p
+                            className={cn(
+                              "text-[11px] font-bold text-slate-500 dark:text-slate-400 break-words leading-snug mt-0.5",
+                              prod.name_dv?.trim() && "font-faruma"
+                            )}
+                            dir={prod.name_dv?.trim() ? "rtl" : "ltr"}
+                          >
+                            {prod.name_dv?.trim() || prod.item_code}
+                          </p>
+                        )}
                       </div>
 
                       <div className="pt-2 mt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">

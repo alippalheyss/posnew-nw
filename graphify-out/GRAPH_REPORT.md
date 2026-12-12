@@ -1,35 +1,35 @@
-# Graph Report - sleepymeerkatglow-main  (2026-12-10)
+# Graph Report - sleepymeerkatglow-main  (2026-12-12)
 
 ## Corpus Check
-- 183 files · ~493,520 words
+- 183 files · ~494,386 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 3, .ico 3, .css 2)
 
 ## Summary
-- 1155 nodes · 4748 edges · 81 communities (54 shown, 27 thin omitted)
+- 1158 nodes · 4757 edges · 81 communities (49 shown, 32 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 2 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ce994adc`
+- Built from commit: `96a5eeae`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- Layout.tsx
-- AddCreditSaleDialog.tsx
+- react
+- POS.tsx
 - AppContext.tsx
 - cn
 - dependencies
 - devDependencies
 - Shop.tsx
-- OnlineOrdersDialog.tsx
+- utils.ts
 - sidebar.tsx
 - package.json
-- App.tsx
-- dhivehiTranslator.ts
+- Admin.tsx
+- refactor_colors.cjs
 - build-vercel.mjs
-- AppProviderWithPriceDialog.tsx
+- prebuild.js
 - compilerOptions
 - pagination.tsx
 - components.json
@@ -46,51 +46,51 @@
 - scripts
 - chart.tsx
 - sheet.tsx
-- Product
-- breadcrumb.tsx
+- AddCreditSaleDialog.tsx
+- electron
 - generate-pwa-icons.mjs
-- indexedDb.ts
+- ShopHelperMascot.tsx
 - telegram-webhook.ts
 - DailySales.tsx
-- AuthContext.tsx
+- framer-motion
 - navigation-menu.tsx
 - telegramService.ts
 - hooks/use-toast.ts
 - class-variance-authority
 - restore-to-new-supabase.mjs
-- clsx
+- @hookform/resolvers@^3.9.0
 - llamaService.ts
 - vercel.json
 - refactor.cjs
 - ErrorBoundary
-- StockAudit.tsx
+- html2pdf.js@^0.14.0
 - Button
-- @radix-ui/react-progress
+- next-themes
 - main.cjs
 - auth.ts
 - slider.tsx
-- ThemeProvider.tsx
-- qrcode.react
-- dropdown-menu.tsx
+- main.tsx
+- @radix-ui/react-accordion
+- @radix-ui/react-avatar
 - @radix-ui/react-collapsible
 - supabase.ts
 - @radix-ui/react-toast
 - x64
 - react-dom
-- react-resizable-panels
-- html5-qrcode
-- tailwindcss-animate@^1.0.7
-- input-otp
+- @radix-ui/react-checkbox
+- @radix-ui/react-navigation-menu
+- @radix-ui/react-radio-group
+- @radix-ui/react-scroll-area
 - @radix-ui/react-alert-dialog
 - @radix-ui/react-context-menu
 - @radix-ui/react-dialog
-- @radix-ui/react-hover-card
+- @radix-ui/react-switch
 - @radix-ui/react-separator
-- @radix-ui/react-menubar
+- @radix-ui/react-toggle
 - @radix-ui/react-tabs
-- @radix-ui/react-toggle-group
+- tailwind-merge
 - recharts
-- sonner
+- @types/jsbarcode@^3.11.4
 - zod@^3.23.8
 - jspdf-autotable.d.ts
 
@@ -122,63 +122,63 @@
 - 2-file cycle: `src/context/AppContext.tsx -> src/services/telegramService.ts -> src/context/AppContext.tsx`
 - 2-file cycle: `src/components/BankNotificationsDialog.tsx -> src/context/AppContext.tsx -> src/components/BankNotificationsDialog.tsx`
 
-## Communities (81 total, 27 thin omitted)
+## Communities (81 total, 32 thin omitted)
 
-### Community 0 - "Layout.tsx"
-Cohesion: 0.26
-Nodes (10): react, AmbientBackground, BankAlertPill(), Layout(), LayoutProps, ProtectedRoute(), ProtectedRouteProps, PulsatingDots() (+2 more)
+### Community 0 - "react"
+Cohesion: 0.10
+Nodes (43): react-router-dom@^6.26.2, react, react-router-dom, App(), queryClient, AmbientBackground, BankAlertPill(), ExcelImportDialog() (+35 more)
 
-### Community 1 - "AddCreditSaleDialog.tsx"
-Cohesion: 0.11
-Nodes (27): AddCreditSaleDialog(), AddCreditSaleDialogProps, Command, CommandDialog(), CommandDialogProps, CommandEmpty, CommandGroup, CommandInput (+19 more)
+### Community 1 - "POS.tsx"
+Cohesion: 0.07
+Nodes (53): PosShortcutSettings(), PosShortcutSettingsProps, RESERVED_COMBOS, ProductDialog(), DropdownMenuContent, DropdownMenuItem, SelectContent, SelectItem (+45 more)
 
 ### Community 2 - "AppContext.tsx"
-Cohesion: 0.09
-Nodes (24): BANK_WEBHOOK_ROW_ID, BankNotificationsDialogProps, AccountingSettings, AppContext, AppContextType, DayOfWeekKey, Expense, ExpenseCategory (+16 more)
+Cohesion: 0.08
+Nodes (35): BANK_WEBHOOK_ROW_ID, BankNotificationsDialogProps, AccountingSettings, AppContext, AppContextProvider(), AppContextType, Cart, DayOfWeekKey (+27 more)
 
 ### Community 3 - "cn"
-Cohesion: 0.07
-Nodes (44): AccordionContent, AccordionItem, AccordionTrigger, Avatar, AvatarFallback, AvatarImage, ContextMenuCheckboxItem, ContextMenuContent (+36 more)
+Cohesion: 0.06
+Nodes (49): AccordionContent, AccordionItem, AccordionTrigger, Avatar, AvatarFallback, AvatarImage, Breadcrumb, BreadcrumbEllipsis() (+41 more)
 
 ### Community 4 - "dependencies"
 Cohesion: 0.05
-Nodes (40): dependencies, axios@^1.13.2, date-fns@^3.6.0, @hookform/resolvers@^3.9.0, jsbarcode@^3.12.3, jspdf@^4.0.0, jspdf-autotable@^5.0.7, lucide-react@^0.462.0 (+32 more)
+Nodes (39): dependencies, axios@^1.13.2, cmdk@^1.0.0, date-fns@^3.6.0, html5-qrcode@^2.3.8, jspdf@^4.0.0, jspdf-autotable@^5.0.7, lucide-react@^0.462.0 (+31 more)
 
 ### Community 5 - "devDependencies"
 Cohesion: 0.07
 Nodes (31): devDependencies, autoprefixer@^10.4.20, electron-builder@^26.15.3, eslint@^9.9.0, @eslint/js@^9.9.0, eslint-plugin-react-hooks@^5.1.0-rc.0, eslint-plugin-react-refresh@^0.4.9, globals@^15.9.0 (+23 more)
 
 ### Community 6 - "Shop.tsx"
-Cohesion: 0.12
-Nodes (36): ShopHelperMascot(), ShopHelperMascotProps, TIPS_GUEST, TIPS_LOGGED_IN, Shop(), STATUS_BADGE_MAP, checkRegistrationStatus(), codesMatch() (+28 more)
+Cohesion: 0.14
+Nodes (35): OnlineOrdersDialogProps, ShopHelperMascot(), ShopSettings, Shop(), STATUS_BADGE_MAP, checkRegistrationStatus(), codesMatch(), completeShopPasswordSetup() (+27 more)
 
-### Community 7 - "OnlineOrdersDialog.tsx"
-Cohesion: 0.17
-Nodes (14): NewCreditSale, CustomerAddDialogProps, OnlineOrdersDialogProps, STATUS_STYLE, PendingRegistrationsDialogProps, TelegramConnectDialogProps, CartItem, Customer (+6 more)
+### Community 7 - "utils.ts"
+Cohesion: 0.11
+Nodes (16): DraftPurchaseItem, isProductZeroTax(), HoverCardContent, InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot, RadioGroup (+8 more)
 
 ### Community 8 - "sidebar.tsx"
-Cohesion: 0.07
-Nodes (30): Separator, Sidebar, SidebarContent, SidebarContext, SidebarFooter, SidebarGroup, SidebarGroupAction, SidebarGroupContent (+22 more)
+Cohesion: 0.08
+Nodes (29): Separator, SidebarContent, SidebarContext, SidebarFooter, SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabel (+21 more)
 
 ### Community 9 - "package.json"
 Cohesion: 0.07
-Nodes (29): author, cmdk@^1.0.0, embla-carousel-react@^8.3.0, framer-motion@^13.4.4, html2pdf.js@^0.14.0, i18next@^25.7.4, next-themes@^0.3.0, @radix-ui/react-accordion@^1.2.0 (+21 more)
+Nodes (29): author, clsx@^2.1.1, embla-carousel-react@^8.3.0, i18next@^25.7.4, input-otp@^1.2.4, jsbarcode@^3.12.3, qrcode.react@^4.2.0, @radix-ui/react-popover@^1.1.1 (+21 more)
 
-### Community 10 - "App.tsx"
-Cohesion: 0.14
-Nodes (11): react-router-dom, App(), queryClient, Toaster(), ToasterProps, Cart, AuthProvider(), resources (+3 more)
+### Community 10 - "Admin.tsx"
+Cohesion: 0.18
+Nodes (14): Props, PWAInstallButton(), CustomerDisplayOffer, Admin(), DAY_ORDER, DEFAULT_WEEKLY_OPENING_HOURS, BOT_COMMANDS, DEFAULT_TELEGRAM_BOT_TOKEN (+6 more)
 
-### Community 11 - "dhivehiTranslator.ts"
-Cohesion: 0.47
-Nodes (5): DICTIONARY, PHONETIC_MAP, translateEnglishToDhivehi(), translateToken(), transliterateEnglishToThaana()
+### Community 11 - "refactor_colors.cjs"
+Cohesion: 0.40
+Nodes (4): files, fs, path, walkSync()
 
 ### Community 12 - "build-vercel.mjs"
 Cohesion: 0.18
 Nodes (7): { privateKey, publicKey }, __dirname, indexPath, mainPath, modifiedHtml, originalHtml, rootDir
 
-### Community 13 - "AppProviderWithPriceDialog.tsx"
-Cohesion: 0.50
-Nodes (4): PriceFixDialogProps, ProductPriceUpdate, AppProviderWithPriceDialog(), PriceFixDialogManager()
+### Community 13 - "prebuild.js"
+Cohesion: 0.40
+Nodes (4): fs, html, indexPath, path
 
 ### Community 14 - "compilerOptions"
 Cohesion: 0.10
@@ -220,17 +220,13 @@ Nodes (13): Carousel, CarouselApi, CarouselContent, CarouselContext, CarouselCon
 Cohesion: 0.22
 Nodes (8): @dyad-sh/react-vite-component-tagger@^0.8.0, vite@^6.3.4, vite-plugin-pwa@^1.3.0, @vitejs/plugin-react-swc@^3.9.0, @dyad-sh/react-vite-component-tagger, vite, vite-plugin-pwa, @vitejs/plugin-react-swc
 
-### Community 24 - "ref_path"
-Cohesion: 0.14
-Nodes (10): png-to-ico@^3.0.2, png-to-ico, files, fs, path, walkSync(), fs, html (+2 more)
-
 ### Community 25 - "index.ts"
 Cohesion: 0.18
 Nodes (4): corsHeaders, getGroupOrOwnerChatId(), getTelegramGroupConfig(), supabase
 
 ### Community 26 - "form.tsx"
-Cohesion: 0.14
-Nodes (16): @radix-ui/react-label@^2.1.0, @radix-ui/react-slot@^1.1.0, react-hook-form@^7.53.0, @radix-ui/react-label, @radix-ui/react-slot, react-hook-form, FormControl, FormDescription (+8 more)
+Cohesion: 0.23
+Nodes (10): FormControl, FormDescription, FormFieldContext, FormFieldContextValue, FormItem, FormItemContext, FormItemContextValue, FormLabel (+2 more)
 
 ### Community 27 - "scripts"
 Cohesion: 0.17
@@ -241,24 +237,24 @@ Cohesion: 0.27
 Nodes (10): ChartConfig, ChartContainer, ChartContext, ChartContextProps, ChartLegendContent, ChartStyle(), ChartTooltipContent, getPayloadConfigFromPayload() (+2 more)
 
 ### Community 29 - "sheet.tsx"
-Cohesion: 0.28
-Nodes (8): SheetContent, SheetContentProps, SheetDescription, SheetFooter(), SheetHeader(), SheetOverlay, SheetTitle, sheetVariants
+Cohesion: 0.24
+Nodes (9): SheetContent, SheetContentProps, SheetDescription, SheetFooter(), SheetHeader(), SheetOverlay, SheetTitle, sheetVariants (+1 more)
 
-### Community 30 - "Product"
-Cohesion: 0.14
-Nodes (14): ExcelImportDialogProps, ParsedProduct, SelectedItem, FlavourSelectionDialogProps, NearExpiryBroadcastDialogProps, ProductDialogProps, ProductPickerDialogProps, SelectedItem (+6 more)
+### Community 30 - "AddCreditSaleDialog.tsx"
+Cohesion: 0.08
+Nodes (33): AddCreditSaleDialog(), AddCreditSaleDialogProps, NewCreditSale, CustomerAddDialogProps, ExcelImportDialogProps, ParsedProduct, SelectedItem, FlavourSelectionDialogProps (+25 more)
 
-### Community 31 - "breadcrumb.tsx"
-Cohesion: 0.25
-Nodes (7): Breadcrumb, BreadcrumbEllipsis(), BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator()
+### Community 31 - "electron"
+Cohesion: 0.50
+Nodes (3): { contextBridge, ipcRenderer }, electron@^45.0.0, electron
 
 ### Community 32 - "generate-pwa-icons.mjs"
 Cohesion: 0.28
 Nodes (4): crc32(), createPNG(), makeChunk(), publicDir
 
-### Community 33 - "indexedDb.ts"
-Cohesion: 0.36
-Nodes (8): clearStore(), deleteStoreItem(), getStoreAll(), openDatabase(), putStoreBatch(), putStoreItem(), StoreName, STORES
+### Community 33 - "ShopHelperMascot.tsx"
+Cohesion: 0.50
+Nodes (3): ShopHelperMascotProps, TIPS_GUEST, TIPS_LOGGED_IN
 
 ### Community 34 - "telegram-webhook.ts"
 Cohesion: 0.43
@@ -266,19 +262,15 @@ Nodes (7): forwardSlipToGroup(), getTelegramFileUrl(), getTelegramGroupConfig(),
 
 ### Community 35 - "DailySales.tsx"
 Cohesion: 0.10
-Nodes (50): date-fns, jspdf, jspdf-autotable, react-day-picker, xlsx, InvoiceViewDialog(), InvoiceViewDialogProps, SaleEditDialogProps (+42 more)
-
-### Community 36 - "AuthContext.tsx"
-Cohesion: 0.19
-Nodes (11): UserDialogProps, adminPermissions, AuthContext, AuthContextType, cashierPermissions, pendingUserRequests, useAuth(), User (+3 more)
+Nodes (55): date-fns, jspdf, jspdf-autotable, react-day-picker, xlsx, InvoiceViewDialog(), InvoiceViewDialogProps, SaleEditDialogProps (+47 more)
 
 ### Community 37 - "navigation-menu.tsx"
 Cohesion: 0.32
 Nodes (7): NavigationMenu, NavigationMenuContent, NavigationMenuIndicator, NavigationMenuList, NavigationMenuTrigger, navigationMenuTriggerStyle, NavigationMenuViewport
 
 ### Community 38 - "telegramService.ts"
-Cohesion: 0.08
-Nodes (57): Props, PosShortcutSettings(), PosShortcutSettingsProps, RESERVED_COMBOS, PWAInstallButton(), AppContextProvider(), CustomerDisplayOffer, Admin() (+49 more)
+Cohesion: 0.16
+Nodes (30): answerCallbackQuery(), calculateExecutiveBriefingData(), checkAndLinkCustomerLive(), deleteTelegramWebhook(), ExecutiveBriefingData, formatAutoTransferToCreditMessage(), formatExecutiveBriefingMessage(), formatNearExpiryClearanceBroadcastMessage() (+22 more)
 
 ### Community 39 - "hooks/use-toast.ts"
 Cohesion: 0.13
@@ -304,59 +296,47 @@ Nodes (5): buildCommand, framework, headers, outputDirectory, rewrites
 Cohesion: 0.33
 Nodes (5): adminPath, content, fs, path, sections
 
-### Community 46 - "ErrorBoundary"
-Cohesion: 0.25
-Nodes (3): ErrorBoundary, Props, State
-
-### Community 47 - "StockAudit.tsx"
-Cohesion: 0.27
-Nodes (9): ActiveAuditSession, AuditEntry, mergeAuditSessions(), mergeProductItems(), playBeep(), ProductAuditState, getAudioContext(), playScanErrorSound() (+1 more)
-
 ### Community 48 - "Button"
-Cohesion: 0.11
-Nodes (110): lucide-react, react-i18next, AppCloseConfirmDialog(), BankNotificationsDialog(), CustomerAddDialog(), CustomerDisplayOfferDialog(), ExcelImportDialog(), ExpiryUpdateDialog() (+102 more)
+Cohesion: 0.13
+Nodes (78): lucide-react, react-i18next, AppCloseConfirmDialog(), BankNotificationsDialog(), CustomerAddDialog(), CustomerDisplayOfferDialog(), Props, State (+70 more)
 
 ### Community 50 - "main.cjs"
-Cohesion: 0.18
-Nodes (7): { app, BrowserWindow, ipcMain, globalShortcut, Menu }, gotTheLock, path, url, { contextBridge, ipcRenderer }, electron@^45.0.0, electron
+Cohesion: 0.29
+Nodes (4): { app, BrowserWindow, ipcMain, globalShortcut, Menu }, gotTheLock, path, url
 
 ### Community 52 - "slider.tsx"
 Cohesion: 0.50
 Nodes (3): @radix-ui/react-slider@^1.2.0, @radix-ui/react-slider, Slider
 
-### Community 53 - "ThemeProvider.tsx"
-Cohesion: 0.25
-Nodes (7): initialState, Theme, ThemeProvider(), ThemeProviderContext, ThemeProviderProps, ThemeProviderState, useTheme()
-
-### Community 55 - "dropdown-menu.tsx"
-Cohesion: 0.25
-Nodes (7): DropdownMenuCheckboxItem, DropdownMenuLabel, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut(), DropdownMenuSubContent, DropdownMenuSubTrigger
+### Community 53 - "main.tsx"
+Cohesion: 0.11
+Nodes (16): PriceFixDialogProps, initialState, Theme, ThemeProvider(), ThemeProviderContext, ThemeProviderProps, ThemeProviderState, useTheme() (+8 more)
 
 ### Community 57 - "supabase.ts"
-Cohesion: 0.33
-Nodes (4): Database, DEFAULT_SETTINGS_USER_ID, supabase, SalesSummaryMetrics
+Cohesion: 0.29
+Nodes (5): Database, DEFAULT_SETTINGS_USER_ID, supabase, supabaseAnonKey, SalesSummaryMetrics
 
 ### Community 59 - "x64"
 Cohesion: 0.50
 Nodes (3): x64, firstOrDefaultFilePatterns, nodeModuleFilePatterns
 
 ## Knowledge Gaps
-- **27 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **32 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `cn()` connect `cn` to `Layout.tsx`, `AddCreditSaleDialog.tsx`, `Shop.tsx`, `OnlineOrdersDialog.tsx`, `sidebar.tsx`, `App.tsx`, `pagination.tsx`, `drawer.tsx`, `carousel.tsx`, `form.tsx`, `chart.tsx`, `sheet.tsx`, `breadcrumb.tsx`, `DailySales.tsx`, `navigation-menu.tsx`, `telegramService.ts`, `hooks/use-toast.ts`, `class-variance-authority`, `StockAudit.tsx`, `Button`, `slider.tsx`, `dropdown-menu.tsx`?**
-  _High betweenness centrality (0.210) - this node is a cross-community bridge._
-- **Should `AddCreditSaleDialog.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.11088709677419355 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `Layout.tsx` to `AddCreditSaleDialog.tsx`, `AppContext.tsx`, `cn`, `dependencies`, `Shop.tsx`, `OnlineOrdersDialog.tsx`, `sidebar.tsx`, `package.json`, `App.tsx`, `AppProviderWithPriceDialog.tsx`, `pagination.tsx`, `drawer.tsx`, `carousel.tsx`, `form.tsx`, `chart.tsx`, `sheet.tsx`, `breadcrumb.tsx`, `DailySales.tsx`, `AuthContext.tsx`, `navigation-menu.tsx`, `telegramService.ts`, `hooks/use-toast.ts`, `class-variance-authority`, `ErrorBoundary`, `StockAudit.tsx`, `Button`, `slider.tsx`, `ThemeProvider.tsx`, `dropdown-menu.tsx`?**
-  _High betweenness centrality (0.117) - this node is a cross-community bridge._
+- **Why does `cn()` connect `cn` to `react`, `POS.tsx`, `Shop.tsx`, `utils.ts`, `sidebar.tsx`, `Admin.tsx`, `pagination.tsx`, `drawer.tsx`, `carousel.tsx`, `form.tsx`, `chart.tsx`, `sheet.tsx`, `AddCreditSaleDialog.tsx`, `ShopHelperMascot.tsx`, `DailySales.tsx`, `navigation-menu.tsx`, `hooks/use-toast.ts`, `class-variance-authority`, `Button`, `slider.tsx`?**
+  _High betweenness centrality (0.222) - this node is a cross-community bridge._
+- **Should `react` be split into smaller, more focused modules?**
+  _Cohesion score 0.10189452124935997 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `react` to `POS.tsx`, `AppContext.tsx`, `cn`, `dependencies`, `Shop.tsx`, `utils.ts`, `sidebar.tsx`, `package.json`, `Admin.tsx`, `pagination.tsx`, `drawer.tsx`, `carousel.tsx`, `form.tsx`, `chart.tsx`, `sheet.tsx`, `AddCreditSaleDialog.tsx`, `ShopHelperMascot.tsx`, `DailySales.tsx`, `navigation-menu.tsx`, `hooks/use-toast.ts`, `class-variance-authority`, `Button`, `slider.tsx`, `main.tsx`?**
+  _High betweenness centrality (0.125) - this node is a cross-community bridge._
+- **Should `POS.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.07323943661971831 - nodes in this community are weakly interconnected._
+- **Why does `@supabase/supabase-js` connect `restore-to-new-supabase.mjs` to `react`, `package.json`, `telegram-webhook.ts`, `supabase.ts`?**
+  _High betweenness centrality (0.063) - this node is a cross-community bridge._
 - **Should `AppContext.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.09230769230769231 - nodes in this community are weakly interconnected._
-- **Why does `lucide-react` connect `Button` to `Layout.tsx`, `AddCreditSaleDialog.tsx`, `cn`, `dependencies`, `Shop.tsx`, `OnlineOrdersDialog.tsx`, `sidebar.tsx`, `package.json`, `App.tsx`, `pagination.tsx`, `carousel.tsx`, `sheet.tsx`, `breadcrumb.tsx`, `DailySales.tsx`, `navigation-menu.tsx`, `telegramService.ts`, `hooks/use-toast.ts`, `ErrorBoundary`, `StockAudit.tsx`, `dropdown-menu.tsx`?**
-  _High betweenness centrality (0.042) - this node is a cross-community bridge._
+  _Cohesion score 0.07539118065433854 - nodes in this community are weakly interconnected._
 - **Should `cn` be split into smaller, more focused modules?**
-  _Cohesion score 0.06568832983927324 - nodes in this community are weakly interconnected._
-- **Should `dependencies` be split into smaller, more focused modules?**
-  _Cohesion score 0.04878048780487805 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06298701298701298 - nodes in this community are weakly interconnected._

@@ -414,6 +414,14 @@ const POS = () => {
   const [isExpiryDialogOpen, setIsExpiryDialogOpen] = useState(false);
   const [expiryDiscountPercent, setExpiryDiscountPercent] = useState<number>(20);
   const [expiryDropPrice, setExpiryDropPrice] = useState<number>(0);
+  const [expiryPromptFrequency, setExpiryPromptFrequency] = useState<'once' | 'week'>(() => {
+    try {
+      const saved = localStorage.getItem('pos_expiry_prompt_frequency');
+      return saved === 'once' || saved === 'week' ? saved : 'week';
+    } catch {
+      return 'week';
+    }
+  });
   const [isUpdatingProductPrice, setIsUpdatingProductPrice] = useState(false);
   const [selectedProductForExpiry, setSelectedProductForExpiry] = useState<Product | null>(null);
   const [isUnitSelectionDialogOpen, setIsUnitSelectionDialogOpen] = useState(false);
@@ -933,13 +941,29 @@ const POS = () => {
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
       if (diffDays <= NEAR_EXPIRY_DAYS) {
-        setSelectedProductForExpiry(product);
-        const basePrice = product.original_price || product.price;
-        const defaultDrop = Math.max(1, Number((basePrice * 0.8).toFixed(2))); // default 20% drop
-        setExpiryDropPrice(defaultDrop);
-        setExpiryDiscountPercent(20);
-        setIsExpiryDialogOpen(true);
-        return;
+        let shouldSkip = false;
+        try {
+          const rawSnooze = localStorage.getItem('pos_expiry_price_prompt_snooze');
+          if (rawSnooze) {
+            const snoozeMap = JSON.parse(rawSnooze);
+            const entry = snoozeMap?.[product.id];
+            if (entry && entry.expiryDate === (product.expiry_date || '')) {
+              if (entry.mode === 'once' || Date.now() < Number(entry.until || 0)) {
+                shouldSkip = true;
+              }
+            }
+          }
+        } catch {}
+
+        if (!shouldSkip) {
+          setSelectedProductForExpiry(product);
+          const basePrice = product.original_price || product.price;
+          const defaultDrop = Math.max(1, Number((basePrice * 0.8).toFixed(2))); // default 20% drop
+          setExpiryDropPrice(defaultDrop);
+          setExpiryDiscountPercent(20);
+          setIsExpiryDialogOpen(true);
+          return;
+        }
       }
     }
 
@@ -1021,6 +1045,20 @@ const POS = () => {
     }
   };
 
+  const recordExpiryPromptHandled = (product: Product, mode: 'once' | 'week') => {
+    try {
+      localStorage.setItem('pos_expiry_prompt_frequency', mode);
+      const raw = localStorage.getItem('pos_expiry_price_prompt_snooze');
+      const map = raw ? JSON.parse(raw) : {};
+      map[product.id] = {
+        expiryDate: product.expiry_date || '',
+        mode,
+        until: mode === 'once' ? Number.MAX_SAFE_INTEGER : Date.now() + 7 * 24 * 60 * 60 * 1000,
+      };
+      localStorage.setItem('pos_expiry_price_prompt_snooze', JSON.stringify(map));
+    } catch {}
+  };
+
   const confirmExpiryPriceDrop = async () => {
     if (selectedProductForExpiry) {
       setIsUpdatingProductPrice(true);
@@ -1041,6 +1079,7 @@ const POS = () => {
         setIsUpdatingProductPrice(false);
       }
 
+      recordExpiryPromptHandled(selectedProductForExpiry, expiryPromptFrequency);
       addToCart(updatedProduct);
       setIsExpiryDialogOpen(false);
       setSelectedProductForExpiry(null);
@@ -1051,6 +1090,7 @@ const POS = () => {
 
   const keepOriginalPriceAndAddToCart = () => {
     if (selectedProductForExpiry) {
+      recordExpiryPromptHandled(selectedProductForExpiry, expiryPromptFrequency);
       addToCart(selectedProductForExpiry);
       setIsExpiryDialogOpen(false);
       setSelectedProductForExpiry(null);
@@ -3551,6 +3591,43 @@ const POS = () => {
                         placeholder="0.00"
                       />
                     </div>
+                  </div>
+                </div>
+
+                {/* Prompt Frequency Selector: Ask Once vs Once a Week */}
+                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-muted/50 border border-border/70" dir="ltr">
+                  <span className="text-[11px] font-bold text-muted-foreground">Remind me:</span>
+                  <div className="inline-flex items-center rounded-lg bg-background border border-border p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setExpiryPromptFrequency('once');
+                        try { localStorage.setItem('pos_expiry_prompt_frequency', 'once'); } catch {}
+                      }}
+                      className={cn(
+                        "px-2.5 py-1 rounded-md text-[11px] font-black transition-colors",
+                        expiryPromptFrequency === 'once'
+                          ? "bg-orange-500 text-white"
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      Ask Once
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setExpiryPromptFrequency('week');
+                        try { localStorage.setItem('pos_expiry_prompt_frequency', 'week'); } catch {}
+                      }}
+                      className={cn(
+                        "px-2.5 py-1 rounded-md text-[11px] font-black transition-colors",
+                        expiryPromptFrequency === 'week'
+                          ? "bg-orange-500 text-white"
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      Once a Week
+                    </button>
                   </div>
                 </div>
 

@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { AlertTriangle } from 'lucide-react';
 import { ProductPriceUpdate } from '@/context/AppContext';
 
@@ -11,16 +12,18 @@ interface PriceFixDialogProps {
     isOpen: boolean;
     priceUpdate: ProductPriceUpdate | null;
     onConfirm: (productId: string, newPrice: number) => void;
-    onCancel: () => void;
+    onCancel: (dontShowUntilCostChange: boolean) => void;
 }
 
 const PriceFixDialog: React.FC<PriceFixDialogProps> = ({ isOpen, priceUpdate, onConfirm, onCancel }) => {
     const { t } = useTranslation();
     const [newPrice, setNewPrice] = useState<string>('');
+    const [dontShowUntilCostChange, setDontShowUntilCostChange] = useState<boolean>(false);
 
     React.useEffect(() => {
         if (priceUpdate) {
             setNewPrice(priceUpdate.recommendedSellingPrice.toFixed(2));
+            setDontShowUntilCostChange(false);
         }
     }, [priceUpdate]);
 
@@ -36,7 +39,7 @@ const PriceFixDialog: React.FC<PriceFixDialogProps> = ({ isOpen, priceUpdate, on
     const profitMargin = ((parseFloat(newPrice) - priceUpdate.newCostPrice) / priceUpdate.newCostPrice * 100);
 
     return (
-        <Dialog open={isOpen} onOpenChange={onCancel}>
+        <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onCancel(dontShowUntilCostChange); }}>
             <DialogContent className="sm:max-w-[500px] font-faruma apple-glass-dialog border-white/20 dark:border-white/10 text-foreground shadow-2xl rounded-3xl p-6 sm:p-7" dir="rtl">
                 <DialogHeader className="text-right pb-3 border-b border-white/10">
                     <div className="flex items-center gap-2 justify-end">
@@ -100,10 +103,36 @@ const PriceFixDialog: React.FC<PriceFixDialogProps> = ({ isOpen, priceUpdate, on
                             ⚠️ {t('price_below_minimum_margin')}
                         </div>
                     )}
+                    {/* Do not show again until cost price changes checkbox */}
+                    <div
+                        className="flex items-start gap-2.5 p-3 rounded-2xl bg-muted/40 border border-border/70 cursor-pointer"
+                        dir="ltr"
+                        onClick={() => setDontShowUntilCostChange(prev => !prev)}
+                    >
+                        <Checkbox
+                            id="price-fix-dont-show"
+                            checked={dontShowUntilCostChange}
+                            onCheckedChange={(checked) => setDontShowUntilCostChange(Boolean(checked))}
+                            onClick={(e) => e.stopPropagation()}
+                            className="mt-0.5"
+                        />
+                        <div className="space-y-0.5 text-left">
+                            <label
+                                htmlFor="price-fix-dont-show"
+                                className="text-xs font-bold text-foreground cursor-pointer leading-snug block"
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                Do not show again until cost price changes via Local Purchase Bill
+                            </label>
+                            <p className="text-[11px] text-muted-foreground">
+                                If unchecked, skipping will remind you again once a week.
+                            </p>
+                        </div>
+                    </div>
                 </div>
 
                 <DialogFooter className="gap-2.5 pt-3 border-t border-white/10 flex flex-row">
-                    <Button variant="outline" onClick={onCancel} className="flex-1 h-11 border-white/20 dark:border-white/10 hover:bg-white/10 text-foreground font-bold text-xs rounded-2xl">
+                    <Button variant="outline" onClick={() => onCancel(dontShowUntilCostChange)} className="flex-1 h-11 border-white/20 dark:border-white/10 hover:bg-white/10 text-foreground font-bold text-xs rounded-2xl">
                         {t('skip')}
                     </Button>
                     <Button onClick={handleConfirm} className="flex-1 h-11 bg-primary hover:bg-primary/90 text-primary-foreground font-black text-xs rounded-2xl shadow-lg shadow-primary/25 uppercase">

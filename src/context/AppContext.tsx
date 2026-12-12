@@ -1086,6 +1086,7 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
   }, [bankNotifications]);
 
   const recentWebhookTimeByContentRef = useRef<Map<string, number>>(new Map());
+  const processedWebhookSnapshotsRef = useRef<Set<string>>(new Set());
   const clearedBankIdsRef = useRef<Set<string>>(
     (() => {
       if (typeof window !== 'undefined') {
@@ -1179,12 +1180,12 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
   }, []);
 
   const handleIncomingBankWebhook = useCallback(
-    (rawPayload: any, options?: { silent?: boolean; rowId?: string }) => {
-      if (!rawPayload || rawPayload._consumed === true) return;
-      if (!rawPayload.body && !rawPayload.text && !rawPayload.title && !rawPayload.message && !rawPayload.big_text) return;
+    (rawPayload: any, options?: { silent?: boolean; rowId?: string; skipCloudSync?: boolean; suppressAlert?: boolean }): BankNotification | null => {
+      if (!rawPayload || rawPayload._consumed === true) return null;
+      if (!rawPayload.body && !rawPayload.text && !rawPayload.title && !rawPayload.message && !rawPayload.big_text) return null;
 
       const parsed = parseBankNotificationPayload(rawPayload);
-      if (!parsed.body && (!parsed.title || parsed.title === 'Bank Alert')) return;
+      if (!parsed.body && (!parsed.title || parsed.title === 'Bank Alert')) return null;
 
       const contentSig = `${parsed.title.trim().toLowerCase()}|${parsed.body.trim().toLowerCase()}`;
       const nowMs = Date.now();
@@ -1192,8 +1193,18 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
 
       // Skip if this notification ID was already cleared/verified and removed
       if (clearedBankIdsRef.current.has(parsed.id)) {
-        consumeBankWebhookInCloud(options?.rowId, rawPayload);
-        return;
+        if (!options?.skipCloudSync) consumeBankWebhookInCloud(options?.rowId, rawPayload);
+        return null;
+      }
+
+      // Skip if exact same bank reference ID already exists in our list
+      if (
+        parsed.senderOrRef &&
+        parsed.senderOrRef.startsWith('Ref:') &&
+        currentList.some((ex) => ex.senderOrRef?.toLowerCase() === parsed.senderOrRef?.toLowerCase())
+      ) {
+        if (!options?.skipCloudSync) consumeBankWebhookInCloud(options?.rowId, rawPayload);
+        return null;
       }
 
       // On initial silent startup load, if this unconsumed webhook's text already exists in our log,
@@ -1206,16 +1217,16 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
               existing.title.trim().toLowerCase() === parsed.title.trim().toLowerCase())
         );
         if (alreadyInLog) {
-          consumeBankWebhookInCloud(options.rowId, rawPayload);
-          return;
+          if (!options?.skipCloudSync) consumeBankWebhookInCloud(options.rowId, rawPayload);
+          return null;
         }
       }
 
-      // Guard against the exact same push arriving twice within 60 seconds (e.g. Realtime + poll + Android retry)
+      // Guard against the exact same push arriving multiple times within 5 minutes (Realtime + poll + Android retry)
       const lastSeenMs = recentWebhookTimeByContentRef.current.get(contentSig) || 0;
-      if (nowMs - lastSeenMs < 60000) {
-        consumeBankWebhookInCloud(options?.rowId, rawPayload);
-        return;
+      if (nowMs - lastSeenMs < 300000) {
+        if (!options?.skipCloudSync) consumeBankWebhookInCloud(options?.rowId, rawPayload);
+        return null;
       }
 
       const isRecentDuplicate = currentList.some((existing) => {
@@ -1225,12 +1236,14 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
           existing.title.trim().toLowerCase() === parsed.title.trim().toLowerCase();
         if (!sameText) return false;
         const tEx = new Date(existing.receivedAt).getTime();
-        return !isNaN(tEx) && Math.abs(nowMs - tEx) < 60000;
+        return !isNaN(tEx) && Math.abs(nowMs - tEx) < 300000;
       });
 
       recentWebhookTimeByContentRef.current.set(contentSig, nowMs);
-      consumeBankWebhookInCloud(options?.rowId, rawPayload);
-      if (isRecentDuplicate) return;
+      if (!options?.skipCloudSync) {
+        consumeBankWebhookInCloud(options?.rowId, rawPayload);
+      }
+      if (isRecentDuplicate) return null;
 
       const freshNotification: BankNotification = {
         ...parsed,
@@ -1241,9 +1254,11 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
       const next = deduplicateBankNotifications([freshNotification, ...currentList]);
       bankNotificationsRef.current = next;
       setBankNotifications(next);
-      syncBankNotificationsToCloud(next);
+      if (!options?.skipCloudSync) {
+        syncBankNotificationsToCloud(next);
+      }
 
-      if (!options?.silent) {
+      if (!options?.silent && !options?.suppressAlert) {
         setActiveTopBankAlert(freshNotification);
         if (topBankAlertTimerRef.current) clearTimeout(topBankAlertTimerRef.current);
         topBankAlertTimerRef.current = setTimeout(() => {
@@ -1259,6 +1274,7 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
           `🏦 Bank Transfer Received: ${amtText}${freshNotification.senderOrRef ? ` (${freshNotification.senderOrRef})` : ''}`
         );
       }
+      return freshNotification;
     },
     [consumeBankWebhookInCloud, playBankAlertChime, syncBankNotificationsToCloud]
   );
@@ -1327,19 +1343,62 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
         )
         .sort((a: any, b: any) => new Date(a.updated_at || 0).getTime() - new Date(b.updated_at || 0).getTime());
 
+      const addedInBatch: BankNotification[] = [];
+
       for (const row of webhookRows) {
         if (row.settings && row.settings._consumed !== true) {
+          const snapshotKey = `${row.id}|${row.updated_at || ''}`;
+          if (processedWebhookSnapshotsRef.current.has(snapshotKey)) continue;
+          processedWebhookSnapshotsRef.current.add(snapshotKey);
+          if (processedWebhookSnapshotsRef.current.size > 200) {
+            const first = processedWebhookSnapshotsRef.current.values().next().value;
+            if (first) processedWebhookSnapshotsRef.current.delete(first);
+          }
+
           if (Array.isArray(row.settings.queue)) {
-            row.settings.queue.forEach((item: any) =>
-              handleIncomingBankWebhook({ ...item, _rowUpdatedAt: row.updated_at }, { rowId: row.id })
-            );
+            for (const item of row.settings.queue) {
+              const added = handleIncomingBankWebhook(
+                { ...item, _rowUpdatedAt: row.updated_at },
+                { rowId: row.id, skipCloudSync: true, suppressAlert: true }
+              );
+              if (added) addedInBatch.push(added);
+            }
           } else {
-            handleIncomingBankWebhook({ ...row.settings, _rowUpdatedAt: row.updated_at }, { rowId: row.id });
+            const added = handleIncomingBankWebhook(
+              { ...row.settings, _rowUpdatedAt: row.updated_at },
+              { rowId: row.id, skipCloudSync: true, suppressAlert: true }
+            );
+            if (added) addedInBatch.push(added);
           }
-          // Clean up one-off queued webhook rows (keep primary bank_webhook_incoming row)
-          if (row.category !== 'bank_webhook_incoming' && row.id) {
-            supabase.from('settings').delete().eq('id', row.id).then(() => {});
+
+          // Await consuming / deleting so the next poll or tab cannot re-read the same row
+          if (row.category === 'bank_webhook_incoming') {
+            await consumeBankWebhookInCloud(row.id, row.settings);
+          } else if (row.id) {
+            await supabase.from('settings').delete().eq('id', row.id);
           }
+        }
+      }
+
+      if (addedInBatch.length > 0) {
+        await syncBankNotificationsToCloud(bankNotificationsRef.current || []);
+        const latest = addedInBatch[addedInBatch.length - 1];
+        setActiveTopBankAlert(latest);
+        if (topBankAlertTimerRef.current) clearTimeout(topBankAlertTimerRef.current);
+        topBankAlertTimerRef.current = setTimeout(() => {
+          setActiveTopBankAlert(null);
+        }, 5000);
+        playBankAlertChime();
+        if (addedInBatch.length === 1) {
+          const amtText =
+            latest.amount !== null
+              ? `${latest.currency} ${latest.amount.toFixed(2)}`
+              : latest.title;
+          showSuccess(
+            `🏦 Bank Transfer Received: ${amtText}${latest.senderOrRef ? ` (${latest.senderOrRef})` : ''}`
+          );
+        } else {
+          showSuccess(`🏦 ${addedInBatch.length} Bank Transfers Synced`);
         }
       }
     } catch (err) {
@@ -1347,7 +1406,7 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
     } finally {
       isSyncingBankWebhooksRef.current = false;
     }
-  }, [handleIncomingBankWebhook, syncBankNotificationsToCloud]);
+  }, [consumeBankWebhookInCloud, handleIncomingBankWebhook, playBankAlertChime, syncBankNotificationsToCloud]);
 
   const verifyBankNotification = useCallback(
     (id: string, matchedCustomerName?: string) => {

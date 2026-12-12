@@ -151,16 +151,25 @@ export function parseBankNotificationPayload(payload: {
     receivedAt = new Date(nowMs).toISOString();
   }
 
-  // Deterministic ID scoped to a 15-second time bucket + title + body so the same push notification
-  // arriving via Realtime + poll within 15s shares one ID, while a new transfer later gets a fresh ID.
-  const bucket15s = Math.floor(new Date(receivedAt).getTime() / 15000);
-  const deterministicKey = `${rawTitle.trim().toLowerCase()}|${rawBody.trim().toLowerCase()}|${bucket15s}`;
+  // Deterministic ID:
+  // 1. If a bank transaction reference is extracted, key strictly by that reference so retries never duplicate.
+  // 2. Otherwise scope to a 5-minute time bucket + title + body so Android/MacroDroid retries don't spam bulk duplicates.
+  const refSlug =
+    senderOrRef && senderOrRef.startsWith('Ref:')
+      ? senderOrRef.slice(4).trim().toLowerCase().replace(/[^a-z0-9-]/g, '')
+      : '';
+  const bucket5m = Math.floor(new Date(receivedAt).getTime() / 300000);
+  const deterministicKey = refSlug
+    ? `ref|${bankName.toLowerCase()}|${refSlug}`
+    : `${rawTitle.trim().toLowerCase()}|${rawBody.trim().toLowerCase()}|${bucket5m}`;
   let hash = 2166136261;
   for (let i = 0; i < deterministicKey.length; i++) {
     hash ^= deterministicKey.charCodeAt(i);
     hash = Math.imul(hash, 16777619);
   }
-  const deterministicId = `bnotif-${bucket15s.toString(36)}-${(hash >>> 0).toString(36)}`;
+  const deterministicId = refSlug
+    ? `bnotif-ref-${(hash >>> 0).toString(36)}`
+    : `bnotif-${bucket5m.toString(36)}-${(hash >>> 0).toString(36)}`;
 
   return {
     id: payload.id || deterministicId,
@@ -193,12 +202,20 @@ export function deduplicateBankNotifications(list: BankNotification[]): BankNoti
 
     const existingIdx = result.findIndex((existing) => {
       if (existing.id && item.id && existing.id === item.id) return true;
+      if (
+        existing.senderOrRef &&
+        item.senderOrRef &&
+        existing.senderOrRef.startsWith('Ref:') &&
+        existing.senderOrRef.toLowerCase() === item.senderOrRef.toLowerCase()
+      ) {
+        return true;
+      }
       const exTitle = String(existing.title || '').trim().toLowerCase();
       const exBody = String(existing.body || '').trim().toLowerCase();
       if (exTitle !== itemTitle || exBody !== itemBody) return false;
       const tEx = new Date(existing.receivedAt).getTime();
       if (!isNaN(tItem) && !isNaN(tEx)) {
-        return Math.abs(tItem - tEx) <= 15000;
+        return Math.abs(tItem - tEx) <= 300000;
       }
       return false;
     });

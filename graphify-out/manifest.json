@@ -193,9 +193,9 @@
     "semantic_hash": "c8c0575404a90cc4414f32422f4df595"
   },
   "src/components/LocalPurchaseWindow.tsx": {
-    "mtime": 1794467209.2040548,
-    "seen": 1794484691.489247,
-    "ast_hash": "b7e5da6d0353bc5bba93a9a8242fb1d2",
+    "mtime": 1797080655.9639037,
+    "seen": 1797080706.3230789,
+    "ast_hash": "a79a91ea73453350f003086f9c7c508e",
     "semantic_hash": ""
   },
   "src/components/LoyaltyRedemptionDialog.tsx": {
@@ -229,10 +229,10 @@
     "semantic_hash": "b9e3cb640150428197f733f9fd261a14"
   },
   "src/components/PriceFixDialog.tsx": {
-    "mtime": 1790401071.3863316,
-    "seen": 1794238973.9787369,
-    "ast_hash": "42e192c481307d91af8345617c3d3442",
-    "semantic_hash": "42e192c481307d91af8345617c3d3442"
+    "mtime": 1797080679.8770742,
+    "seen": 1797080706.323637,
+    "ast_hash": "9b7e9ccff9a9933fd60182669614e721",
+    "semantic_hash": ""
   },
   "src/components/ProductDialog.tsx": {
     "mtime": 1794492399.2988865,
@@ -625,16 +625,16 @@
     "semantic_hash": "5bff9ea3904b15a9e1908b128c88e75f"
   },
   "src/context/AppContext.tsx": {
-    "mtime": 1795288959.1603923,
-    "seen": 1795288961.7140574,
-    "ast_hash": "90c4344ab36f455d5497d64e2e131c98",
+    "mtime": 1797079805.3507686,
+    "seen": 1797079835.2308607,
+    "ast_hash": "4b918d47e71b4aa85c04a0a26502a5ff",
     "semantic_hash": ""
   },
   "src/context/AppProviderWithPriceDialog.tsx": {
-    "mtime": 1769530137.5409143,
-    "seen": 1794238973.9880562,
-    "ast_hash": "e9179425d4af032e8c93a7224e068964",
-    "semantic_hash": "e9179425d4af032e8c93a7224e068964"
+    "mtime": 1797080680.0298314,
+    "seen": 1797080706.3287745,
+    "ast_hash": "836d8f82111312aea2f1f9c50f178f3a",
+    "semantic_hash": ""
   },
   "src/context/AuthContext.tsx": {
     "mtime": 1793469329.5520556,
@@ -763,10 +763,10 @@
     "semantic_hash": "755b4f288a8fa9a01e3057001fb8f2b4"
   },
   "src/pages/MobilePurchase.tsx": {
-    "mtime": 1792902643.0386329,
-    "seen": 1794238973.9916277,
-    "ast_hash": "d31b35f036fcdec91a8961d0631d75a3",
-    "semantic_hash": "d31b35f036fcdec91a8961d0631d75a3"
+    "mtime": 1797080656.5549703,
+    "seen": 1797080706.3303318,
+    "ast_hash": "0c3a9e0e421c1c225bf9365f963b72e9",
+    "semantic_hash": ""
   },
   "src/pages/NotFound.tsx": {
     "mtime": 1785348677.23474,
@@ -775,9 +775,9 @@
     "semantic_hash": "a976bc2bdae4b91634d95b411e846b94"
   },
   "src/pages/POS.tsx": {
-    "mtime": 1796921181.1497202,
-    "seen": 1796921243.725736,
-    "ast_hash": "61eaf245bc94e9a0f3c34f1f493998ab",
+    "mtime": 1797079764.3519275,
+    "seen": 1797079835.2328558,
+    "ast_hash": "1c40da7ea1495e7b8e10f5c19f66a4e9",
     "semantic_hash": ""
   },
   "src/pages/Products.tsx": {
@@ -859,9 +859,9 @@
     "semantic_hash": "68ad72d3629cdccf7f3196325523e415"
   },
   "src/utils/bankNotificationParser.ts": {
-    "mtime": 1794484532.4029813,
-    "seen": 1794484691.5130656,
-    "ast_hash": "ab1cce840f689297c7c358755d5a6e67",
+    "mtime": 1797079783.2982464,
+    "seen": 1797079835.2341154,
+    "ast_hash": "85fdef665ed48c76fc9d1776f8075d61",
     "semantic_hash": ""
   },
   "src/utils/dhivehiTranslator.ts": {

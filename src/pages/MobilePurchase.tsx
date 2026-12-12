@@ -641,9 +641,9 @@ const MobilePurchase: React.FC = () => {
                         )}>
                           {item.isZeroTax ? '0% GST' : `${taxRate}% GST`}
                         </span>
-                        <p className="text-xs font-black text-foreground truncate font-faruma" dir="rtl">{item.productNameDv}</p>
+                        <p className="text-xs font-black text-foreground break-words whitespace-normal leading-snug font-faruma" dir="rtl">{item.productNameDv}</p>
                       </div>
-                      <p className="text-[10px] text-muted-foreground font-sans truncate mt-0.5">{item.productNameEn}</p>
+                      <p className="text-[11px] text-muted-foreground font-sans break-words whitespace-normal leading-snug mt-0.5">{item.productNameEn}</p>
                     </div>
                   </div>
 
@@ -913,9 +913,9 @@ const MobilePurchase: React.FC = () => {
                           0% GST
                         </Badge>
                       )}
-                      <p className="text-xs font-black text-foreground truncate font-faruma" dir="rtl">{prod.name_dv}</p>
+                      <p className="text-xs font-black text-foreground break-words whitespace-normal leading-snug font-faruma" dir="rtl">{prod.name_dv}</p>
                     </div>
-                    <p className="text-[10px] text-muted-foreground font-sans truncate mt-0.5">{prod.name_en}</p>
+                    <p className="text-[11px] text-muted-foreground font-sans break-words whitespace-normal leading-snug mt-0.5">{prod.name_en}</p>
                     <div className="flex items-center justify-end gap-2 text-[10px] text-muted-foreground font-mono mt-0.5">
                       {prod.barcode && <span>{prod.barcode}</span>}
                       {prod.item_code && <span>#{prod.item_code}</span>}
@@ -947,9 +947,9 @@ const MobilePurchase: React.FC = () => {
                       0% GST
                     </Badge>
                   )}
-                  <h3 className="font-black text-sm text-foreground truncate font-faruma" dir="rtl">{mobileQuickProd.name_dv}</h3>
+                  <h3 className="font-black text-sm text-foreground break-words whitespace-normal leading-snug font-faruma" dir="rtl">{mobileQuickProd.name_dv}</h3>
                 </div>
-                <p className="text-xs text-muted-foreground font-sans truncate">{mobileQuickProd.name_en}</p>
+                <p className="text-xs text-muted-foreground font-sans break-words whitespace-normal leading-snug">{mobileQuickProd.name_en}</p>
               </div>
             </div>
 

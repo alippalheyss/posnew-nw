@@ -1335,7 +1335,7 @@ const LocalPurchaseWindow = () => {
           }}
         >
           <div 
-            className="w-full max-w-5xl max-h-[88vh] bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl flex flex-col font-faruma text-foreground relative overflow-hidden animate-in zoom-in-95"
+            className="w-full max-w-5xl h-[88vh] max-h-[88vh] bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl flex flex-col font-faruma text-foreground relative overflow-hidden animate-in zoom-in-95"
             dir="ltr"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1418,7 +1418,7 @@ const LocalPurchaseWindow = () => {
             </div>
 
             {/* High-Density Sleek Catalog Grid */}
-            <ScrollArea className="flex-1 p-4 bg-slate-50/50 dark:bg-slate-950/50 custom-scrollbar">
+            <div className="flex-1 min-h-0 overflow-y-auto p-4 bg-slate-50/50 dark:bg-slate-950/50 custom-scrollbar">
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
                 {displayCatalogProducts.map(prod => {
                   const pStock = Number(prod.stock_shop) || 0;
@@ -1512,7 +1512,7 @@ const LocalPurchaseWindow = () => {
                   <p className="font-bold text-xs">No products found matching your search</p>
                 </div>
               )}
-            </ScrollArea>
+            </div>
 
             {/* Catalog Modal Footer */}
             <div className="px-5 py-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">

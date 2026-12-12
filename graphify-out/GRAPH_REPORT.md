@@ -1,7 +1,7 @@
 # Graph Report - sleepymeerkatglow-main  (2026-12-12)
 
 ## Corpus Check
-- 183 files · ~494,759 words
+- 183 files · ~494,805 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 3, .ico 3, .css 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `eb496f63`
+- Built from commit: `64ffe446`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -327,15 +327,15 @@ Nodes (3): x64, firstOrDefaultFilePatterns, nodeModuleFilePatterns
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `cn()` connect `cn` to `react`, `POS.tsx`, `Shop.tsx`, `utils.ts`, `sidebar.tsx`, `Admin.tsx`, `pagination.tsx`, `drawer.tsx`, `carousel.tsx`, `form.tsx`, `chart.tsx`, `sheet.tsx`, `AddCreditSaleDialog.tsx`, `ShopHelperMascot.tsx`, `DailySales.tsx`, `navigation-menu.tsx`, `hooks/use-toast.ts`, `class-variance-authority`, `Button`, `slider.tsx`?**
-  _High betweenness centrality (0.213) - this node is a cross-community bridge._
+  _High betweenness centrality (0.233) - this node is a cross-community bridge._
 - **Should `react` be split into smaller, more focused modules?**
   _Cohesion score 0.10189452124935997 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `POS.tsx`, `AppContext.tsx`, `cn`, `dependencies`, `Shop.tsx`, `utils.ts`, `sidebar.tsx`, `package.json`, `Admin.tsx`, `pagination.tsx`, `drawer.tsx`, `carousel.tsx`, `form.tsx`, `chart.tsx`, `sheet.tsx`, `AddCreditSaleDialog.tsx`, `ShopHelperMascot.tsx`, `DailySales.tsx`, `navigation-menu.tsx`, `hooks/use-toast.ts`, `class-variance-authority`, `Button`, `slider.tsx`, `main.tsx`?**
-  _High betweenness centrality (0.151) - this node is a cross-community bridge._
+  _High betweenness centrality (0.127) - this node is a cross-community bridge._
 - **Should `POS.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.07323943661971831 - nodes in this community are weakly interconnected._
 - **Why does `@supabase/supabase-js` connect `restore-to-new-supabase.mjs` to `react`, `package.json`, `telegram-webhook.ts`, `supabase.ts`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
 - **Should `AppContext.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.07539118065433854 - nodes in this community are weakly interconnected._
 - **Should `cn` be split into smaller, more focused modules?**

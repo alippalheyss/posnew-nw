@@ -124,7 +124,22 @@ const GSTReports = () => {
             const supplierTin = matchedVendor?.tin_number || '';
             const supplierName = matchedVendor?.name_en || matchedVendor?.name_dv || (p as any).vendorName || p.vendor || '';
             const supplierInvoiceNumber = p.billNumber || '';
-            const invoiceDate = extractDateOnly(p.date) || p.date || '';
+            const rawDateStr = extractDateOnly(p.date) || p.date || '';
+            let invoiceDate = rawDateStr;
+            if (rawDateStr) {
+                const dateParts = rawDateStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
+                const parsedDate = dateParts
+                    ? new Date(Number(dateParts[1]), Number(dateParts[2]) - 1, Number(dateParts[3]))
+                    : new Date(rawDateStr);
+                if (!isNaN(parsedDate.getTime())) {
+                    invoiceDate = parsedDate.toLocaleDateString('en-US', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                }
+            }
             const invoiceTotalExclGst = Number((p.amount || 0).toFixed(2));
             const gstChargedAt6 = 0;
             const gstChargedAt8 = Number((p.gstAmount || 0).toFixed(2));
@@ -158,7 +173,7 @@ const GSTReports = () => {
             { wch: 18 }, // Supplier TIN
             { wch: 30 }, // Supplier Name
             { wch: 25 }, // Supplier Invoice Number
-            { wch: 15 }, // Invoice Date
+            { wch: 28 }, // Invoice Date
             { wch: 30 }, // Invoice Total (excluding GST)
             { wch: 18 }, // GST Charged at 6%
             { wch: 18 }, // GST Charged at 8%

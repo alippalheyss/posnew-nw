@@ -193,9 +193,9 @@
     "semantic_hash": "c8c0575404a90cc4414f32422f4df595"
   },
   "src/components/LocalPurchaseWindow.tsx": {
-    "mtime": 1797082990.039106,
-    "seen": 1797083019.454172,
-    "ast_hash": "7150535aa4ce66066b3c2a71a3f5e535",
+    "mtime": 1797086442.186121,
+    "seen": 1797086467.4556313,
+    "ast_hash": "bc00ae680912d213796be27b82a16662",
     "semantic_hash": ""
   },
   "src/components/LoyaltyRedemptionDialog.tsx": {
@@ -2428,6 +2428,72 @@
     "mtime": 1794840045.7029977,
     "seen": 1795287469.5507648,
     "ast_hash": "b3ea85587804837c056215eac62bc932",
+    "semantic_hash": ""
+  },
+  "supabase-online-shop.sql": {
+    "mtime": 1795288160.543928,
+    "seen": 1797083077.7282736,
+    "ast_hash": "75b3fb9777fc61efeac283d2f55fe3b2",
+    "semantic_hash": ""
+  },
+  "supabase-schema.sql": {
+    "mtime": 1797081806.0384667,
+    "seen": 1797083077.7282772,
+    "ast_hash": "79bae5120ed8b5ba567934e039087472",
+    "semantic_hash": ""
+  },
+  "supabase/complete-migration-schema.sql": {
+    "mtime": 1793003154.327118,
+    "seen": 1797083077.7282794,
+    "ast_hash": "3e1f77424dba1ea15af8042a1afc327e",
+    "semantic_hash": ""
+  },
+  "supabase/cron-setup.sql": {
+    "mtime": 1792926132.3365793,
+    "seen": 1797083077.7282808,
+    "ast_hash": "d9b81a265e4c236f404a3c69b3875946",
+    "semantic_hash": ""
+  },
+  "supabase/expenses-setup.sql": {
+    "mtime": 1789382044.7103112,
+    "seen": 1797083077.7282827,
+    "ast_hash": "86ccf6eb233113e298143b97f5c1a141",
+    "semantic_hash": ""
+  },
+  "supabase/fix-sales-rls.sql": {
+    "mtime": 1792942163.5314176,
+    "seen": 1797083077.7282841,
+    "ast_hash": "730583be9f399ebef2df234128b3c136",
+    "semantic_hash": ""
+  },
+  "supabase/fix-settings-rls.sql": {
+    "mtime": 1792900338.2824943,
+    "seen": 1797083077.7282858,
+    "ast_hash": "d39464703876cef7268e769173fce979",
+    "semantic_hash": ""
+  },
+  "supabase/purchases-setup.sql": {
+    "mtime": 1792240285.2740955,
+    "seen": 1797083077.7282894,
+    "ast_hash": "285b6dd40e286fd05b927aa061c4a371",
+    "semantic_hash": ""
+  },
+  "supabase/realtime-setup.sql": {
+    "mtime": 1792241562.5222383,
+    "seen": 1797083077.7282908,
+    "ast_hash": "6e67c5ab9c6b283b675ad7fc0a9efcd5",
+    "semantic_hash": ""
+  },
+  "supabase/rpc-reports.sql": {
+    "mtime": 1790500255.4668882,
+    "seen": 1797083077.7282925,
+    "ast_hash": "b790033a2036d44a37cc43f71b113482",
+    "semantic_hash": ""
+  },
+  "supabase/telegram-setup.sql": {
+    "mtime": 1789481561.154409,
+    "seen": 1797083077.7282941,
+    "ast_hash": "ce93c53a05ab37837a61d69035e2002f",
     "semantic_hash": ""
   },
   "package-lock.json": {

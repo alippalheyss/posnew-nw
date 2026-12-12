@@ -79,11 +79,17 @@ const LocalPurchaseWindow = () => {
   const [activeSearchRowId, setActiveSearchRowId] = useState<string | null>(null);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [shouldUpdateStock, setShouldUpdateStock] = useState<boolean>(false);
+  const [pricesIncludeTax, setPricesIncludeTax] = useState<boolean>(false);
+  const [billDiscount, setBillDiscount] = useState<string>('');
 
   // Sync form when editingPurchase is supplied
   useEffect(() => {
     if (editingPurchase) {
       setShouldUpdateStock(false);
+    setPricesIncludeTax(false);
+    setBillDiscount('');
+      setPricesIncludeTax(false);
+      setBillDiscount('');
       setVendorId(editingPurchase.vendorId || '');
       setBillNumber(editingPurchase.billNumber || '');
       setDate(editingPurchase.date ? editingPurchase.date.split('T')[0] : new Date().toISOString().split('T')[0]);
@@ -271,30 +277,57 @@ const LocalPurchaseWindow = () => {
     }));
   };
 
-  // Calculations with zero-tax detection
-  const calculatedItems = items.map(item => {
+  // Calculations with zero-tax detection, tax-inclusive back-calculation, and proportional bill discount
+  const preDiscountItems = items.map(item => {
     const qty = typeof item.quantity === 'number' ? item.quantity : 0;
-    let price = typeof item.unitPrice === 'number' ? item.unitPrice : 0;
-    let lineSubtotal = typeof item.subtotal === 'number' ? item.subtotal : (qty * price);
+    const enteredPrice = typeof item.unitPrice === 'number' ? item.unitPrice : 0;
+    let rawLine = typeof item.subtotal === 'number' ? item.subtotal : (qty * enteredPrice);
 
-    if (lineSubtotal === 0 && qty > 0 && price > 0) {
-      lineSubtotal = qty * price;
+    if (rawLine === 0 && qty > 0 && enteredPrice > 0) {
+      rawLine = qty * enteredPrice;
     }
 
-    // Input GST calculation
     const isZero = !!item.isZeroTax;
     const gstRate = isZero ? 0 : (taxRate / 100);
-    const lineGst = lineSubtotal > 0 ? (lineSubtotal * gstRate) : 0;
-    const lineTotal = lineSubtotal + lineGst;
+    const baseExclSubtotal = (pricesIncludeTax && !isZero && gstRate > 0)
+      ? (rawLine / (1 + gstRate))
+      : rawLine;
+    const baseExclPrice = qty > 0
+      ? (baseExclSubtotal / qty)
+      : ((pricesIncludeTax && !isZero && gstRate > 0) ? (enteredPrice / (1 + gstRate)) : enteredPrice);
 
     return {
       ...item,
       qty,
+      rawLine,
+      baseExclSubtotal,
+      baseExclPrice,
+      gstRate,
+      isZeroTax: isZero
+    };
+  });
+
+  const parsedBillDiscount = Math.max(0, parseFloat(billDiscount) || 0);
+  const preDiscountBasis = pricesIncludeTax
+    ? preDiscountItems.reduce((sum, i) => sum + i.rawLine, 0)
+    : preDiscountItems.reduce((sum, i) => sum + i.baseExclSubtotal, 0);
+  const appliedBillDiscount = Math.min(preDiscountBasis, parsedBillDiscount);
+  const discountFactor = preDiscountBasis > 0
+    ? Math.max(0, (preDiscountBasis - appliedBillDiscount) / preDiscountBasis)
+    : 1;
+
+  const calculatedItems = preDiscountItems.map(item => {
+    const lineSubtotal = item.baseExclSubtotal * discountFactor;
+    const price = item.baseExclPrice * discountFactor;
+    const lineGst = lineSubtotal > 0 ? (lineSubtotal * item.gstRate) : 0;
+    const lineTotal = lineSubtotal + lineGst;
+
+    return {
+      ...item,
       price,
       lineSubtotal,
       lineGst,
-      lineTotal,
-      isZeroTax: isZero
+      lineTotal
     };
   });
 
@@ -408,7 +441,7 @@ const LocalPurchaseWindow = () => {
         product_id: item.productId,
         product_name: prod ? (prod.name_dv || prod.name_en) : 'Product',
         quantity: item.qty,
-        unit_price: item.price,
+        unit_price: parseFloat(item.price.toFixed(4)),
         subtotal: parseFloat(item.lineSubtotal.toFixed(2)),
         gst_amount: parseFloat(item.lineGst.toFixed(2)),
         total: parseFloat(item.lineTotal.toFixed(2)),
@@ -454,6 +487,8 @@ const LocalPurchaseWindow = () => {
     setDate(new Date().toISOString().split('T')[0]);
     setDescription('');
     setShouldUpdateStock(false);
+    setPricesIncludeTax(false);
+    setBillDiscount('');
     setItems([{ id: crypto.randomUUID(), productId: '', quantity: 1, unitPrice: '', subtotal: '', isZeroTax: false }]);
     setProductSearchQueries({});
     setActiveSearchRowId(null);
@@ -737,7 +772,9 @@ const LocalPurchaseWindow = () => {
                   <th className="py-2.5 px-3 text-center w-24">Shop Stock</th>
                   <th className="py-2.5 px-3 text-center w-28">Qty (ތަދާދު)*</th>
                   <th className="py-2.5 px-3 text-center w-36">Unit Cost ({currency})*</th>
-                  <th className="py-2.5 px-3 text-center w-36">Subtotal ({currency})*</th>
+                  <th className="py-2.5 px-3 text-center w-36">
+                    {pricesIncludeTax ? `Total Incl. Tax (${currency})*` : `Subtotal (${currency})*`}
+                  </th>
                   <th className="py-2.5 px-3 text-center w-24">GST Status</th>
                   <th className="py-2.5 px-2 text-center w-12"></th>
                 </tr>
@@ -986,7 +1023,22 @@ const LocalPurchaseWindow = () => {
         <div className="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
           <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-4">
             {/* Financial Breakdown Pills */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 flex-1">
+            <div className="grid grid-cols-2 sm:grid-cols-6 gap-2.5 flex-1">
+              <div className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-center">
+                <span className="block text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                  Discount ({currency})
+                </span>
+                <Input
+                  type="number"
+                  step="any"
+                  min="0"
+                  placeholder="0.00"
+                  value={billDiscount}
+                  onChange={(e) => setBillDiscount(e.target.value)}
+                  className="h-6 px-1.5 mt-0.5 text-xs font-mono font-black bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-md"
+                />
+              </div>
+
               <div className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
                 <span className="block text-[9px] font-bold uppercase tracking-wider text-slate-400">Subtotal</span>
                 <span className="font-mono font-black text-slate-800 dark:text-slate-200 text-xs sm:text-sm">
@@ -1027,8 +1079,34 @@ const LocalPurchaseWindow = () => {
               </div>
             </div>
 
-            {/* Right Controls: Stock Toggle + Cancel + Save */}
+            {/* Right Controls: Tax Mode + Stock Toggle + Cancel + Save */}
             <div className="flex flex-wrap sm:flex-nowrap items-center justify-end gap-2.5 shrink-0">
+              {/* Prices Include Tax Switch Pill */}
+              <div
+                onClick={() => setPricesIncludeTax(!pricesIncludeTax)}
+                className={cn(
+                  "flex items-center gap-2.5 px-3 py-2 rounded-xl border transition-all cursor-pointer select-none",
+                  pricesIncludeTax
+                    ? "bg-amber-500/10 border-amber-500/35 text-amber-700 dark:text-amber-300"
+                    : "bg-slate-100 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                )}
+                title="Turn ON if the unit cost / totals you enter already include GST"
+              >
+                <Switch
+                  checked={pricesIncludeTax}
+                  onCheckedChange={setPricesIncludeTax}
+                  className="shrink-0"
+                />
+                <div className="text-left">
+                  <span className="text-[11px] font-black block leading-tight">
+                    {pricesIncludeTax ? 'Tax Incl.' : 'Tax Excl.'}
+                  </span>
+                  <span className="text-[9px] opacity-80 block">
+                    {pricesIncludeTax ? 'Splits GST out' : 'Adds GST on top'}
+                  </span>
+                </div>
+              </div>
+
               {/* Stock Update Switch Pill */}
               <div 
                 onClick={() => setShouldUpdateStock(!shouldUpdateStock)}

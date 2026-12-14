@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Download, PlusCircle, Receipt, Building2, Calculator, ArrowUpRight, ArrowDownLeft, Landmark, X, ShoppingCart, Archive, Play, Trash2, Save, Package, FileText, Info, TrendingDown, TrendingUp, Smartphone, Pencil, RefreshCw } from 'lucide-react';
+import { Download, PlusCircle, Receipt, Building2, Calculator, ArrowUpRight, ArrowDownLeft, Landmark, X, ShoppingCart, Archive, Play, Trash2, Save, Package, FileText, Info, TrendingDown, TrendingUp, Smartphone, Pencil, RefreshCw, Search, ArrowUpDown, Filter } from 'lucide-react';
 import { useAppContext, Purchase, Vendor, PurchaseItem, Product } from '@/context/AppContext';
 import { usePersistedState } from '@/hooks/usePersistedState';
 import { Badge } from '@/components/ui/badge';
@@ -25,6 +25,11 @@ const GSTReports = () => {
     const navigate = useNavigate();
     const { sales, purchases, vendors, settings, setIsPurchaseWindowOpen, deletePurchase, setEditingPurchase, refreshGSTData } = useAppContext();
     const [timeRange, setTimeRange] = usePersistedState<string>('gst_reports_time_range', 'this_month');
+    const [purchaseSearch, setPurchaseSearch] = useState('');
+    const [vendorFilter, setVendorFilter] = useState<string>('all');
+    const [purchaseSortBy, setPurchaseSortBy] = usePersistedState<
+        'date_desc' | 'date_asc' | 'total_desc' | 'total_asc' | 'gst_desc' | 'vendor_asc' | 'bill_asc'
+    >('gst_reports_purchase_sort', 'date_desc');
     const [purchaseToDelete, setPurchaseToDelete] = useState<Purchase | null>(null);
     const [isRefreshing, setIsRefreshing] = useState(false);
     
@@ -73,6 +78,54 @@ const GSTReports = () => {
     const filteredSales = sales.filter(s => filterByRange(s.date));
     const filteredPurchases = purchases.filter(p => filterByRange(p.date));
 
+    const availablePurchaseVendors = useMemo(() => {
+        const names = new Set<string>();
+        filteredPurchases.forEach(p => {
+            const name = (p.vendorName || p.vendor || '').trim();
+            if (name) names.add(name);
+        });
+        return Array.from(names).sort((a, b) => a.localeCompare(b));
+    }, [filteredPurchases]);
+
+    const displayedPurchases = useMemo(() => {
+        const q = purchaseSearch.trim().toLowerCase();
+        const list = filteredPurchases.filter(p => {
+            const vendorDisplay = (p.vendorName || p.vendor || '').trim();
+            if (vendorFilter !== 'all' && vendorDisplay !== vendorFilter) return false;
+            if (!q) return true;
+            const matchedVendor = vendors.find(v =>
+                (p.vendorId && v.id === p.vendorId) ||
+                (v.name_en && p.vendor && v.name_en.trim().toLowerCase() === p.vendor.trim().toLowerCase()) ||
+                (v.name_dv && p.vendor && v.name_dv.trim().toLowerCase() === p.vendor.trim().toLowerCase())
+            );
+            return (
+                (p.billNumber || '').toLowerCase().includes(q) ||
+                vendorDisplay.toLowerCase().includes(q) ||
+                (p.description || '').toLowerCase().includes(q) ||
+                (matchedVendor?.tin_number || '').toLowerCase().includes(q)
+            );
+        });
+
+        return [...list].sort((a, b) => {
+            const aTime = new Date(extractDateOnly(a.date) || a.date || 0).getTime();
+            const bTime = new Date(extractDateOnly(b.date) || b.date || 0).getTime();
+            const aTotal = (a.amount || 0) + (a.gstAmount || 0);
+            const bTotal = (b.amount || 0) + (b.gstAmount || 0);
+            const aVendor = (a.vendorName || a.vendor || '').toLowerCase();
+            const bVendor = (b.vendorName || b.vendor || '').toLowerCase();
+            const aBill = (a.billNumber || '').toLowerCase();
+            const bBill = (b.billNumber || '').toLowerCase();
+
+            if (purchaseSortBy === 'date_asc') return aTime - bTime;
+            if (purchaseSortBy === 'total_desc') return bTotal - aTotal;
+            if (purchaseSortBy === 'total_asc') return aTotal - bTotal;
+            if (purchaseSortBy === 'gst_desc') return (b.gstAmount || 0) - (a.gstAmount || 0);
+            if (purchaseSortBy === 'vendor_asc') return aVendor.localeCompare(bVendor);
+            if (purchaseSortBy === 'bill_asc') return aBill.localeCompare(bBill, undefined, { numeric: true });
+            return bTime - aTime; // date_desc default
+        });
+    }, [filteredPurchases, purchaseSearch, vendorFilter, purchaseSortBy, vendors]);
+
     const outputGST = filteredSales.reduce((sum, s) => {
         if (!Array.isArray(s.items)) return sum;
         const taxableTotal = s.items.filter(i => !i.is_zero_tax).reduce((itemSum, i) => itemSum + (i.price * i.qty), 0);
@@ -112,7 +165,7 @@ const GSTReports = () => {
             "Revenue / Capital"
         ];
 
-        const rows = filteredPurchases.map((p, index) => {
+        const rows = displayedPurchases.map((p, index) => {
             const matchedVendor = vendors.find(v =>
                 (p.vendorId && v.id === p.vendorId) ||
                 (v.name_en && p.vendor && v.name_en.trim().toLowerCase() === p.vendor.trim().toLowerCase()) ||
@@ -356,14 +409,91 @@ const GSTReports = () => {
 
                     {/* Input GST Table */}
                     <Card className="apple-glass-card border border-white/20 dark:border-white/10 rounded-[2rem] overflow-hidden shadow-2xl flex flex-col">
-                        <CardHeader className="border-b border-white/20 dark:border-white/10 px-8 py-6 flex flex-row items-center justify-between bg-white/30 dark:bg-white/5 backdrop-blur-md">
-                            <div className="flex items-center gap-2">
-                               <FileText className="h-5 w-5 text-primary" />
-                               <span className="text-sm font-black text-foreground">Purchase History (Input GST)</span>
+                        <CardHeader className="border-b border-white/20 dark:border-white/10 px-6 py-4 flex flex-col gap-3 bg-white/30 dark:bg-white/5 backdrop-blur-md">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex items-center gap-2">
+                                   <FileText className="h-5 w-5 text-primary" />
+                                   <span className="text-sm font-black text-foreground">Purchase History (Input GST)</span>
+                                </div>
+                                <Badge className="bg-white/20 text-foreground border-white/20 uppercase tracking-widest font-black text-[10px]">
+                                   {displayedPurchases.length} / {filteredPurchases.length} RECORDS
+                                </Badge>
                             </div>
-                            <Badge className="bg-white/20 text-foreground border-white/20 uppercase tracking-widest font-black text-[10px]">
-                               {filteredPurchases.length} RECORDS
-                            </Badge>
+
+                            {/* Filter & Sort Bar for Local Purchase Bills */}
+                            <div className="flex flex-wrap items-center gap-2" dir="ltr">
+                                <div className="relative flex-1 min-w-[200px]">
+                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                                    <Input
+                                        placeholder="Filter by Bill #, Vendor, TIN, or notes..."
+                                        value={purchaseSearch}
+                                        onChange={(e) => setPurchaseSearch(e.target.value)}
+                                        className="h-9 pl-8 pr-8 text-xs rounded-xl bg-background/80 border-border font-medium"
+                                    />
+                                    {purchaseSearch && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setPurchaseSearch('')}
+                                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                                        >
+                                            <X className="h-3.5 w-3.5" />
+                                        </button>
+                                    )}
+                                </div>
+
+                                <div className="w-full sm:w-48">
+                                    <Select value={vendorFilter} onValueChange={setVendorFilter}>
+                                        <SelectTrigger className="h-9 rounded-xl bg-background/80 border-border text-xs font-bold">
+                                            <div className="flex items-center gap-1.5 truncate">
+                                                <Filter className="h-3.5 w-3.5 text-primary shrink-0" />
+                                                <SelectValue placeholder="All Vendors" />
+                                            </div>
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="all" className="text-xs font-bold">All Vendors</SelectItem>
+                                            {availablePurchaseVendors.map(v => (
+                                                <SelectItem key={v} value={v} className="text-xs font-bold">{v}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                <div className="w-full sm:w-48">
+                                    <Select value={purchaseSortBy} onValueChange={(val: any) => setPurchaseSortBy(val)}>
+                                        <SelectTrigger className="h-9 rounded-xl bg-background/80 border-border text-xs font-bold">
+                                            <div className="flex items-center gap-1.5 truncate">
+                                                <ArrowUpDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                                                <SelectValue placeholder="Sort By" />
+                                            </div>
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="date_desc" className="text-xs font-bold">Date (Newest First)</SelectItem>
+                                            <SelectItem value="date_asc" className="text-xs font-bold">Date (Oldest First)</SelectItem>
+                                            <SelectItem value="total_desc" className="text-xs font-bold">Total (Highest First)</SelectItem>
+                                            <SelectItem value="total_asc" className="text-xs font-bold">Total (Lowest First)</SelectItem>
+                                            <SelectItem value="gst_desc" className="text-xs font-bold">GST (Highest First)</SelectItem>
+                                            <SelectItem value="vendor_asc" className="text-xs font-bold">Vendor (A to Z)</SelectItem>
+                                            <SelectItem value="bill_asc" className="text-xs font-bold">Bill # (Ascending)</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                {(purchaseSearch || vendorFilter !== 'all' || purchaseSortBy !== 'date_desc') && (
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => {
+                                            setPurchaseSearch('');
+                                            setVendorFilter('all');
+                                            setPurchaseSortBy('date_desc');
+                                        }}
+                                        className="h-9 px-2.5 rounded-xl text-xs font-bold text-muted-foreground hover:text-foreground"
+                                    >
+                                        <X className="h-3.5 w-3.5 mr-1" /> Reset
+                                    </Button>
+                                )}
+                            </div>
                         </CardHeader>
                         <CardContent className="p-0">
                             <Table dir="rtl">
@@ -379,14 +509,14 @@ const GSTReports = () => {
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {filteredPurchases.length === 0 ? (
+                                    {displayedPurchases.length === 0 ? (
                                         <TableRow>
                                             <TableCell colSpan={7} className="text-center py-20 text-muted-foreground/50 font-black uppercase tracking-[0.2em]">
-                                                No purchase records for this period
+                                                No purchase records matching your filter
                                             </TableCell>
                                         </TableRow>
                                     ) : (
-                                        filteredPurchases.map((purchase) => (
+                                        displayedPurchases.map((purchase) => (
                                             <TableRow key={purchase.id} className="border-white/10 dark:border-white/5 hover:bg-white/40 dark:hover:bg-white/10 transition-colors group">
                                                 <TableCell className="text-right font-medium">{formatDate(purchase.date)}</TableCell>
                                                 <TableCell className="text-right font-black text-foreground">

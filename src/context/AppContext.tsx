@@ -1101,6 +1101,40 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
     })()
   );
 
+  // Maps normalized "title|body" -> cleared timestamp (ms) so cleared alerts never reappear even with new bucket IDs
+  const clearedBankSigsRef = useRef<Map<string, number>>(
+    (() => {
+      if (typeof window !== 'undefined') {
+        try {
+          const saved = localStorage.getItem('pos_bank_cleared_sigs');
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) {
+              const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+              return new Map<string, number>(
+                parsed.filter((entry: any) => Array.isArray(entry) && typeof entry[0] === 'string' && Number(entry[1]) > cutoff)
+              );
+            }
+          }
+        } catch {}
+      }
+      return new Map<string, number>();
+    })()
+  );
+
+  const getBankNotifSig = (n: { title?: string; body?: string }) =>
+    `${String(n.title || '').trim().toLowerCase()}|${String(n.body || '').trim().toLowerCase()}`;
+
+  const isBankNotifCleared = (n: { id?: string; title?: string; body?: string; receivedAt?: string }) => {
+    if (n.id && clearedBankIdsRef.current.has(n.id)) return true;
+    const sig = getBankNotifSig(n);
+    const clearedAt = clearedBankSigsRef.current.get(sig);
+    if (!clearedAt) return false;
+    const notifMs = n.receivedAt ? new Date(n.receivedAt).getTime() : Date.now();
+    // Block if this notification arrived before or within 24 hours of being cleared
+    return !isNaN(notifMs) ? notifMs <= clearedAt + 24 * 60 * 60 * 1000 : true;
+  };
+
   const consumeBankWebhookInCloud = useCallback(async (rowId?: string, consumedSettings?: any) => {
     if (!supabase) return;
     try {
@@ -1144,35 +1178,53 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
     }
   }, []);
 
-  const syncBankNotificationsToCloud = useCallback(async (list: BankNotification[], extraClearedIds?: string[]) => {
+  const syncBankNotificationsToCloud = useCallback(async (list: BankNotification[], extraClearedIds?: string[], extraClearedSigs?: string[]) => {
+    const now = Date.now();
     if (extraClearedIds && extraClearedIds.length > 0) {
       extraClearedIds.forEach((cid) => clearedBankIdsRef.current.add(cid));
+    }
+    if (extraClearedSigs && extraClearedSigs.length > 0) {
+      extraClearedSigs.forEach((sig) => clearedBankSigsRef.current.set(sig, now));
     }
     const clearedArr = Array.from(clearedBankIdsRef.current).slice(-200);
     clearedBankIdsRef.current = new Set(clearedArr);
 
+    const cutoff7d = now - 7 * 24 * 60 * 60 * 1000;
+    const clearedSigsArr = Array.from(clearedBankSigsRef.current.entries())
+      .filter(([, ts]) => ts > cutoff7d)
+      .slice(-200);
+    clearedBankSigsRef.current = new Map(clearedSigsArr);
+
     const trimmed = deduplicateBankNotifications(
-      list.filter((n) => !clearedBankIdsRef.current.has(n.id))
+      list.filter((n) => !isBankNotifCleared(n))
     ).slice(0, 50);
 
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem('pos_bank_notifications', JSON.stringify(trimmed));
         localStorage.setItem('pos_bank_cleared_ids', JSON.stringify(clearedArr));
+        localStorage.setItem('pos_bank_cleared_sigs', JSON.stringify(clearedSigsArr));
       } catch {}
     }
     try {
       if (supabase) {
-        await supabase.from('settings').upsert(
-          {
-            id: '320e8d7f-9329-41ec-9f65-9a9130bb2802',
-            user_id: DEFAULT_SETTINGS_USER_ID,
-            category: 'bank_notifications_log',
-            settings: { notifications: trimmed, clearedIds: clearedArr },
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: 'id' }
-        );
+        const logPayload = {
+          id: '320e8d7f-9329-41ec-9f65-9a9130bb2802',
+          category: 'bank_notifications_log',
+          settings: { notifications: trimmed, clearedIds: clearedArr, clearedSigs: clearedSigsArr },
+          updated_at: new Date().toISOString(),
+        };
+        const { error: upsertErr } = await supabase
+          .from('settings')
+          .upsert({ ...logPayload, user_id: null }, { onConflict: 'id' });
+        if (upsertErr) {
+          // Fallback for older schemas where user_id is NOT NULL
+          const { data: sessionData } = await supabase.auth.getSession();
+          const fallbackUid = sessionData?.session?.user?.id || DEFAULT_SETTINGS_USER_ID;
+          await supabase
+            .from('settings')
+            .upsert({ ...logPayload, user_id: fallbackUid }, { onConflict: 'id' });
+        }
       }
     } catch (err) {
       console.warn('Error syncing bank notifications to cloud:', err);
@@ -1191,8 +1243,8 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
       const nowMs = Date.now();
       const currentList = bankNotificationsRef.current || [];
 
-      // Skip if this notification ID was already cleared/verified and removed
-      if (clearedBankIdsRef.current.has(parsed.id)) {
+      // Skip if this notification ID or content signature was already cleared/dismissed
+      if (isBankNotifCleared(parsed)) {
         if (!options?.skipCloudSync) consumeBankWebhookInCloud(options?.rowId, rawPayload);
         return null;
       }
@@ -1207,14 +1259,24 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
         return null;
       }
 
+      // Skip if an unclaimed alert with the exact same title+body is already active (prevents bulk duplicates)
+      const alreadyActiveUnclaimed = currentList.some(
+        (existing) =>
+          existing.status === 'unclaimed' &&
+          getBankNotifSig(existing) === contentSig
+      );
+      if (alreadyActiveUnclaimed) {
+        if (!options?.skipCloudSync) consumeBankWebhookInCloud(options?.rowId, rawPayload);
+        return null;
+      }
+
       // On initial silent startup load, if this unconsumed webhook's text already exists in our log,
       // simply mark the webhook row as consumed in cloud so future transfers aren't confused with it.
       if (options?.silent) {
         const alreadyInLog = currentList.some(
           (existing) =>
             existing.id === parsed.id ||
-            (existing.body.trim().toLowerCase() === parsed.body.trim().toLowerCase() &&
-              existing.title.trim().toLowerCase() === parsed.title.trim().toLowerCase())
+            getBankNotifSig(existing) === contentSig
         );
         if (alreadyInLog) {
           if (!options?.skipCloudSync) consumeBankWebhookInCloud(options.rowId, rawPayload);
@@ -1222,21 +1284,18 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
         }
       }
 
-      // Guard against the exact same push arriving multiple times within 5 minutes (Realtime + poll + Android retry)
+      // Guard against the exact same push arriving multiple times within 30 minutes (Realtime + poll + Android retry)
       const lastSeenMs = recentWebhookTimeByContentRef.current.get(contentSig) || 0;
-      if (nowMs - lastSeenMs < 300000) {
+      if (nowMs - lastSeenMs < 1800000) {
         if (!options?.skipCloudSync) consumeBankWebhookInCloud(options?.rowId, rawPayload);
         return null;
       }
 
       const isRecentDuplicate = currentList.some((existing) => {
         if (existing.id === parsed.id) return true;
-        const sameText =
-          existing.body.trim().toLowerCase() === parsed.body.trim().toLowerCase() &&
-          existing.title.trim().toLowerCase() === parsed.title.trim().toLowerCase();
-        if (!sameText) return false;
+        if (getBankNotifSig(existing) !== contentSig) return false;
         const tEx = new Date(existing.receivedAt).getTime();
-        return !isNaN(tEx) && Math.abs(nowMs - tEx) < 300000;
+        return !isNaN(tEx) && Math.abs(nowMs - tEx) < 1800000;
       });
 
       recentWebhookTimeByContentRef.current.set(contentSig, nowMs);
@@ -1299,10 +1358,18 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
         if (Array.isArray(logRow.settings.clearedIds)) {
           logRow.settings.clearedIds.forEach((cid: string) => clearedBankIdsRef.current.add(cid));
         }
+        if (Array.isArray(logRow.settings.clearedSigs)) {
+          logRow.settings.clearedSigs.forEach((entry: any) => {
+            if (Array.isArray(entry) && typeof entry[0] === 'string' && Number(entry[1]) > 0) {
+              const prevTs = clearedBankSigsRef.current.get(entry[0]) || 0;
+              if (Number(entry[1]) > prevTs) clearedBankSigsRef.current.set(entry[0], Number(entry[1]));
+            }
+          });
+        }
         const cloudList: BankNotification[] = logRow.settings.notifications;
         const localList = bankNotificationsRef.current || [];
         const merged = deduplicateBankNotifications(
-          [...localList, ...cloudList].filter((n) => !clearedBankIdsRef.current.has(n.id))
+          [...localList, ...cloudList].filter((n) => !isBankNotifCleared(n))
         );
 
         if (merged.length !== localList.length || JSON.stringify(merged) !== JSON.stringify(localList)) {
@@ -1432,9 +1499,10 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
   const dismissBankNotification = useCallback(
     (id: string) => {
       setBankNotifications((prev) => {
+        const target = prev.find((n) => n.id === id);
         const next = prev.map((n) => (n.id === id ? { ...n, status: 'dismissed' as const } : n));
         bankNotificationsRef.current = next;
-        syncBankNotificationsToCloud(next);
+        syncBankNotificationsToCloud(next, undefined, target ? [getBankNotifSig(target)] : undefined);
         return next;
       });
     },
@@ -1443,12 +1511,12 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
 
   const clearVerifiedBankNotifications = useCallback(() => {
     setBankNotifications((prev) => {
-      const removedIds = prev
-        .filter((n) => n.status !== 'unclaimed')
-        .map((n) => n.id);
+      const removed = prev.filter((n) => n.status !== 'unclaimed');
+      const removedIds = removed.map((n) => n.id);
+      const removedSigs = removed.map((n) => getBankNotifSig(n));
       const next = prev.filter((n) => n.status === 'unclaimed');
       bankNotificationsRef.current = next;
-      syncBankNotificationsToCloud(next, removedIds);
+      syncBankNotificationsToCloud(next, removedIds, removedSigs);
       return next;
     });
   }, [syncBankNotificationsToCloud]);
@@ -2133,9 +2201,22 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
         // Sync cloud bank notifications log across devices & process any pending bank_webhook_incoming
         const bankLogRow = settingsData.find((r: any) => r.category === 'bank_notifications_log');
         if (bankLogRow && bankLogRow.settings && Array.isArray(bankLogRow.settings.notifications)) {
+          if (Array.isArray(bankLogRow.settings.clearedIds)) {
+            bankLogRow.settings.clearedIds.forEach((cid: string) => clearedBankIdsRef.current.add(cid));
+          }
+          if (Array.isArray(bankLogRow.settings.clearedSigs)) {
+            bankLogRow.settings.clearedSigs.forEach((entry: any) => {
+              if (Array.isArray(entry) && typeof entry[0] === 'string' && Number(entry[1]) > 0) {
+                const prevTs = clearedBankSigsRef.current.get(entry[0]) || 0;
+                if (Number(entry[1]) > prevTs) clearedBankSigsRef.current.set(entry[0], Number(entry[1]));
+              }
+            });
+          }
           const cloudList: BankNotification[] = bankLogRow.settings.notifications;
           const localList = bankNotificationsRef.current || [];
-          const merged = deduplicateBankNotifications([...localList, ...cloudList]);
+          const merged = deduplicateBankNotifications(
+            [...localList, ...cloudList].filter((n) => !isBankNotifCleared(n))
+          );
           bankNotificationsRef.current = merged;
           setBankNotifications(merged);
           if (typeof window !== 'undefined') {
@@ -2315,15 +2396,39 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
       .on('postgres_changes', { event: '*', schema: 'public', table: 'settings' }, (payload) => {
         const row = payload.new as any;
         if (row && row.category && row.settings) {
-          if (row.category === 'bank_webhook_incoming') {
+          if (
+            row.category === 'bank_webhook_incoming' ||
+            (typeof row.category === 'string' && row.category.startsWith('bank_webhook_') && row.category !== 'bank_notifications_log')
+          ) {
             if (row.settings._consumed !== true) {
-              handleIncomingBankWebhook({ ...row.settings, _rowUpdatedAt: row.updated_at }, { rowId: row.id });
+              if (Array.isArray(row.settings.queue)) {
+                syncBankWebhooksFromCloud();
+              } else {
+                const snapshotKey = `${row.id}|${row.updated_at || ''}`;
+                if (!processedWebhookSnapshotsRef.current.has(snapshotKey)) {
+                  processedWebhookSnapshotsRef.current.add(snapshotKey);
+                  handleIncomingBankWebhook({ ...row.settings, _rowUpdatedAt: row.updated_at }, { rowId: row.id });
+                }
+              }
             }
             return;
           }
           if (row.category === 'bank_notifications_log') {
+            if (Array.isArray(row.settings?.clearedIds)) {
+              row.settings.clearedIds.forEach((cid: string) => clearedBankIdsRef.current.add(cid));
+            }
+            if (Array.isArray(row.settings?.clearedSigs)) {
+              row.settings.clearedSigs.forEach((entry: any) => {
+                if (Array.isArray(entry) && typeof entry[0] === 'string' && Number(entry[1]) > 0) {
+                  const prevTs = clearedBankSigsRef.current.get(entry[0]) || 0;
+                  if (Number(entry[1]) > prevTs) clearedBankSigsRef.current.set(entry[0], Number(entry[1]));
+                }
+              });
+            }
             if (Array.isArray(row.settings?.notifications)) {
-              const deduped = deduplicateBankNotifications(row.settings.notifications);
+              const deduped = deduplicateBankNotifications(
+                row.settings.notifications.filter((n: BankNotification) => !isBankNotifCleared(n))
+              );
               bankNotificationsRef.current = deduped;
               setBankNotifications(deduped);
               if (typeof window !== 'undefined') {

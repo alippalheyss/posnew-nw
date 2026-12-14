@@ -107,7 +107,7 @@ export const BankNotificationsDialog: React.FC<BankNotificationsDialogProps> = (
   const macroDroidJsonBody = JSON.stringify(
     {
       id: BANK_WEBHOOK_ROW_ID,
-      user_id: DEFAULT_SETTINGS_USER_ID,
+      user_id: null,
       category: 'bank_webhook_incoming',
       settings: {
         title: '{not_title}',
@@ -126,7 +126,7 @@ export const BankNotificationsDialog: React.FC<BankNotificationsDialogProps> = (
   const taskerJsonBody = JSON.stringify(
     {
       id: BANK_WEBHOOK_ROW_ID,
-      user_id: DEFAULT_SETTINGS_USER_ID,
+      user_id: null,
       category: 'bank_webhook_incoming',
       settings: {
         title: '%evtprm2',

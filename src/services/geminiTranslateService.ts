@@ -1,6 +1,7 @@
 import { translateEnglishToDhivehi } from '@/utils/dhivehiTranslator';
 
 export const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
+const FALLBACK_GEMINI_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
 const TRANSLATION_CACHE_KEY = 'pos_dhivehi_translation_cache';
 const THAANA_REGEX = /[\u0780-\u07BF]/;
 
@@ -124,10 +125,8 @@ export async function translateProductsBatchWithGemini(
   const cleanKey = (apiKey || '').trim();
   if (!cleanKey || items.length === 0) return {};
 
-  const targetModel = (model || DEFAULT_GEMINI_MODEL).trim() || DEFAULT_GEMINI_MODEL;
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    targetModel
-  )}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+  const primaryModel = (model || DEFAULT_GEMINI_MODEL).trim() || DEFAULT_GEMINI_MODEL;
+  const candidateModels = Array.from(new Set([primaryModel, ...FALLBACK_GEMINI_MODELS]));
 
   // Deduplicate identical names within the batch so Gemini only translates each unique string once
   const uniqueKeyToId = new Map<string, string>();
@@ -168,7 +167,26 @@ export async function translateProductsBatchWithGemini(
     },
   };
 
-  const data = await callGeminiWithRetry(url, requestBody);
+  let data: any = null;
+  let lastError: any = null;
+  for (const candidateModel of candidateModels) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      candidateModel
+    )}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+    try {
+      data = await callGeminiWithRetry(url, requestBody, candidateModel === candidateModels[candidateModels.length - 1] ? 2 : 1);
+      break;
+    } catch (err: any) {
+      lastError = err;
+      const msg = String(err?.message || '');
+      const isRetryableModelErr = msg.includes('(503)') || msg.includes('(429)') || msg.includes('(404)') || msg.includes('(500)');
+      if (!isRetryableModelErr) throw err;
+      console.warn(`Gemini model ${candidateModel} unavailable, trying fallback...`, msg);
+    }
+  }
+  if (!data) {
+    throw lastError || new Error('All Gemini models returned unavailable');
+  }
   const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!rawText || typeof rawText !== 'string') {
     throw new Error('Empty response from Gemini API');

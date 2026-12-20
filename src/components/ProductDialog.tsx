@@ -45,6 +45,7 @@ const ProductDialog: React.FC<ProductDialogProps> = ({ isOpen, onClose, product,
     const [expiryDate, setExpiryDate] = useState<Date | undefined>(undefined);
     const [isOnlineSearchOpen, setIsOnlineSearchOpen] = useState(false);
     const [isImageTextStampOpen, setIsImageTextStampOpen] = useState(false);
+    const [isTranslatingName, setIsTranslatingName] = useState(false);
     const localDataUrlRef = useRef<string | null>(null);
 
     const handleOnlineImageSelect = async (url: string) => {
@@ -174,8 +175,6 @@ const ProductDialog: React.FC<ProductDialogProps> = ({ isOpen, onClose, product,
     const handleRemoveExtraBarcode = (codeToRemove: string) => {
         setExtraBarcodes(prev => prev.filter(c => c !== codeToRemove));
     };
-
-    const [isTranslatingName, setIsTranslatingName] = useState(false);
 
     const handleAutoTranslateName = async () => {
         if (!editedProduct?.name_en?.trim()) {

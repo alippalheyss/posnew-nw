@@ -131,8 +131,9 @@ const Products = () => {
     let aiFailedBatches = 0;
 
     try {
-      // 1. Reuse previous translations from localStorage cache + existing products (0 API calls!)
-      const memory = buildTranslationMemory(products);
+      // 1. Reuse ONLY previously Gemini-translated entries from cache (0 API calls!)
+      // Old non-Gemini/local dictionary translations in products[] are NOT treated as Gemini cache.
+      const memory = useAI ? buildTranslationMemory() : {};
       const cacheUpdates: Array<{ id: string; name_dv: string }> = [];
       const remainingTargets: Product[] = [];
 

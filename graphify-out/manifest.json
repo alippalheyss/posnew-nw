@@ -235,9 +235,9 @@
     "semantic_hash": ""
   },
   "src/components/ProductDialog.tsx": {
-    "mtime": 1797782606.1393795,
-    "seen": 1797782633.4018738,
-    "ast_hash": "7074962c414460ff31a910bed05aa0cb",
+    "mtime": 1797782955.5381472,
+    "seen": 1797783294.8769522,
+    "ast_hash": "169fc9393476aa831b98aab331e7e0e4",
     "semantic_hash": ""
   },
   "src/components/ProductImportDialog.tsx": {
@@ -781,9 +781,9 @@
     "semantic_hash": ""
   },
   "src/pages/Products.tsx": {
-    "mtime": 1797782606.5542874,
-    "seen": 1797782633.40207,
-    "ast_hash": "cfb7c3f9be3f54fc992d41b5472adc68",
+    "mtime": 1797783270.3736453,
+    "seen": 1797783294.8771193,
+    "ast_hash": "1aa558d09bb0ee24a89706825529a113",
     "semantic_hash": ""
   },
   "src/pages/Quotations.tsx": {
@@ -2497,9 +2497,9 @@
     "semantic_hash": ""
   },
   "src/services/geminiTranslateService.ts": {
-    "mtime": 1797782605.944646,
-    "seen": 1797782633.4020863,
-    "ast_hash": "13a72ad6f21904aef634c776e579ce21",
+    "mtime": 1797783270.1863475,
+    "seen": 1797783294.877135,
+    "ast_hash": "585487260dbea3aa46c4cce2e318a152",
     "semantic_hash": ""
   },
   "package-lock.json": {

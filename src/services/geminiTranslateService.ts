@@ -44,22 +44,14 @@ export function saveTranslationCache(entries: Record<string, string>): void {
 }
 
 /**
- * Builds a lookup map combining persisted cache + all products that already have valid Dhivehi names.
+ * Returns only verified Gemini-translated entries from the persistent local cache.
+ * Does NOT seed from existing products so old non-Gemini/local dictionary translations
+ * can still be upgraded by Gemini.
  */
 export function buildTranslationMemory(
-  existingProducts?: Array<{ name_en?: string; name_dv?: string }>
+  _existingProducts?: Array<{ name_en?: string; name_dv?: string }>
 ): Record<string, string> {
-  const memory: Record<string, string> = { ...loadTranslationCache() };
-  if (Array.isArray(existingProducts)) {
-    for (const p of existingProducts) {
-      const en = normalizeTranslationKey(p.name_en || '');
-      const dv = (p.name_dv || '').trim();
-      if (en && dv && dv.toLowerCase() !== en && THAANA_REGEX.test(dv) && !memory[en]) {
-        memory[en] = dv;
-      }
-    }
-  }
-  return memory;
+  return loadTranslationCache();
 }
 
 const SYSTEM_INSTRUCTION = `You are an expert Maldivian retail & supermarket translator converting English product names into natural Dhivehi (Thaana script).
@@ -216,27 +208,30 @@ export async function translateProductsBatchWithGemini(
 
 /**
  * Translates a single product name:
- * 1. Checks persistent translation memory + existing products first (0 API usage).
- * 2. Calls Gemini AI only if not found previously.
+ * 1. When a Gemini API key is set, checks ONLY the Gemini translation cache first (0 API usage).
+ * 2. Calls Gemini AI if not yet translated by Gemini, and caches the result for future reuse.
  * 3. Falls back to the local Dhivehi dictionary/transliterator if offline or no key is set.
  */
 export async function translateSingleProductWithGemini(
   englishName: string,
   apiKey?: string,
   model?: string,
-  existingProducts?: Array<{ name_en?: string; name_dv?: string }>
+  _existingProducts?: Array<{ name_en?: string; name_dv?: string }>
 ): Promise<{ text: string; source: 'cache' | 'gemini' | 'local' }> {
   const cleanName = (englishName || '').trim();
   if (!cleanName) return { text: '', source: 'local' };
 
-  // 1. Check previous records / translation memory FIRST (saves API quota)
-  const memory = buildTranslationMemory(existingProducts);
+  const cleanKey = (apiKey || '').trim();
   const normKey = normalizeTranslationKey(cleanName);
-  if (normKey && memory[normKey]) {
-    return { text: memory[normKey], source: 'cache' };
+
+  // 1. Check ONLY real Gemini-saved translations first (saves API quota)
+  if (cleanKey && normKey) {
+    const cache = loadTranslationCache();
+    if (cache[normKey]) {
+      return { text: cache[normKey], source: 'cache' };
+    }
   }
 
-  const cleanKey = (apiKey || '').trim();
   if (!cleanKey) {
     return { text: translateEnglishToDhivehi(cleanName), source: 'local' };
   }

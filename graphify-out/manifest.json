@@ -235,9 +235,9 @@
     "semantic_hash": ""
   },
   "src/components/ProductDialog.tsx": {
-    "mtime": 1794492399.2988865,
-    "seen": 1794633954.4089103,
-    "ast_hash": "463c6217db6b86173d0cfdc82d890282",
+    "mtime": 1797782606.1393795,
+    "seen": 1797782633.4018738,
+    "ast_hash": "7074962c414460ff31a910bed05aa0cb",
     "semantic_hash": ""
   },
   "src/components/ProductImportDialog.tsx": {
@@ -625,9 +625,9 @@
     "semantic_hash": "5bff9ea3904b15a9e1908b128c88e75f"
   },
   "src/context/AppContext.tsx": {
-    "mtime": 1797243800.2047982,
-    "seen": 1797243833.599067,
-    "ast_hash": "c4f4644abceddf88ba0e5fce65cf808f",
+    "mtime": 1797782402.799502,
+    "seen": 1797782494.1802793,
+    "ast_hash": "8ec30d282528fb0e3d25b43666336590",
     "semantic_hash": ""
   },
   "src/context/AppProviderWithPriceDialog.tsx": {
@@ -697,9 +697,9 @@
     "semantic_hash": ""
   },
   "src/pages/Admin.tsx": {
-    "mtime": 1795287287.290099,
-    "seen": 1795287469.5673833,
-    "ast_hash": "501ede50650e7b5f585ca25733fb7fca",
+    "mtime": 1797782457.5732882,
+    "seen": 1797782494.1803033,
+    "ast_hash": "617ae71cf47bfae96fa3eb14c31ecf4f",
     "semantic_hash": ""
   },
   "src/pages/CreditInvoices.tsx": {
@@ -781,9 +781,9 @@
     "semantic_hash": ""
   },
   "src/pages/Products.tsx": {
-    "mtime": 1794484409.3566961,
-    "seen": 1794484691.5101745,
-    "ast_hash": "a3dcbae97edc2eefa17437cf6bb04012",
+    "mtime": 1797782606.5542874,
+    "seen": 1797782633.40207,
+    "ast_hash": "cfb7c3f9be3f54fc992d41b5472adc68",
     "semantic_hash": ""
   },
   "src/pages/Quotations.tsx": {
@@ -865,10 +865,10 @@
     "semantic_hash": ""
   },
   "src/utils/dhivehiTranslator.ts": {
-    "mtime": 1790430826.0232644,
-    "seen": 1794238973.993899,
-    "ast_hash": "b54ad7bd5a4635b4fc69d0d2c260e284",
-    "semantic_hash": "b54ad7bd5a4635b4fc69d0d2c260e284"
+    "mtime": 1797782100.0212736,
+    "seen": 1797782133.4667835,
+    "ast_hash": "5cd7d0747aa575d161dd015340edc3db",
+    "semantic_hash": ""
   },
   "src/utils/formatters.ts": {
     "mtime": 1793552517.058028,
@@ -2494,6 +2494,12 @@
     "mtime": 1789481561.154409,
     "seen": 1797083077.7282941,
     "ast_hash": "ce93c53a05ab37837a61d69035e2002f",
+    "semantic_hash": ""
+  },
+  "src/services/geminiTranslateService.ts": {
+    "mtime": 1797782605.944646,
+    "seen": 1797782633.4020863,
+    "ast_hash": "13a72ad6f21904aef634c776e579ce21",
     "semantic_hash": ""
   },
   "package-lock.json": {

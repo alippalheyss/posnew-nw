@@ -318,6 +318,8 @@ interface GeneralSettings {
   enableCustomerDisplay: boolean;
   customerDisplayIdleTimeout: number;
   customerDisplayOffers: CustomerDisplayOffer[];
+  geminiApiKey?: string;
+  geminiModel?: string;
 }
 
 export interface CustomerDisplayOffer {
@@ -407,6 +409,7 @@ interface AppContextType {
   clearCart: (cartId: string) => void;
   updateStock: (productId: string, newStock: number, location?: 'shop' | 'godown') => Promise<void>;
   updateProduct: (updatedProduct: Product) => Promise<void>;
+  bulkUpdateProductNamesDv: (updates: Array<{ id: string; name_dv: string }>) => Promise<number>;
   addProduct: (product: Product) => Promise<void>;
   deleteProduct: (productId: string) => Promise<void>;
   bulkDeleteProducts: (productIds: string[]) => Promise<void>;
@@ -2817,6 +2820,8 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
         enableCustomerDisplay: true,
         customerDisplayIdleTimeout: 10,
         customerDisplayOffers: [],
+        geminiApiKey: '',
+        geminiModel: 'gemini-3.8-flash',
       },
       reports: {
         defaultReportType: 'sales',
@@ -4602,6 +4607,45 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
     }
   };
 
+  const bulkUpdateProductNamesDv = async (updates: Array<{ id: string; name_dv: string }>): Promise<number> => {
+    if (!updates || updates.length === 0) return 0;
+
+    const updateMap = new Map<string, string>();
+    updates.forEach(u => {
+      if (u.id && u.name_dv && u.name_dv.trim()) {
+        updateMap.set(u.id, u.name_dv.trim());
+      }
+    });
+    if (updateMap.size === 0) return 0;
+
+    // 1. Single local state update for the entire batch
+    setProducts(prev => prev.map(p => {
+      const nextDv = updateMap.get(p.id);
+      return nextDv !== undefined ? { ...p, name_dv: nextDv } : p;
+    }));
+
+    // 2. Persist to Supabase in small parallel chunks without toast spam
+    const entries = Array.from(updateMap.entries());
+    const nowIso = new Date().toISOString();
+    const chunkSize = 10;
+    for (let i = 0; i < entries.length; i += chunkSize) {
+      const chunk = entries.slice(i, i + chunkSize);
+      await Promise.all(
+        chunk.map(([id, name_dv]) =>
+          supabase
+            .from('products')
+            .update({ name_dv, updated_at: nowIso })
+            .eq('id', id)
+            .then(({ error }) => {
+              if (error) console.warn('Failed updating translated name_dv for', id, error.message);
+            })
+        )
+      );
+    }
+
+    return updateMap.size;
+  };
+
   const bulkDeleteProducts = async (productIds: string[]) => {
     try {
       if (!productIds || productIds.length === 0) return;
@@ -5526,6 +5570,7 @@ export const AppContextProvider: React.FC<{ children: ReactNode }> = ({ children
       clearCart,
       updateStock,
       updateProduct,
+      bulkUpdateProductNamesDv,
       addProduct,
       deleteProduct,
       bulkDeleteProducts,

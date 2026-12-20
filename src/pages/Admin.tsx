@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
-import { ChevronDown, ChevronUp, Upload, Download, Image as ImageIcon, Trash2, Settings, Landmark, Monitor, Layout, FileText, Printer, Building2, X, Edit, UserPlus, Shield, Database, Languages, Palette, Globe, CreditCard, Receipt, Percent, LogOut, Gift, Clock, Users, CheckCircle2, Copy, ExternalLink, RefreshCw, Loader2, Send, Moon, BellRing, Cloud, Plus } from 'lucide-react';
+import { ChevronDown, ChevronUp, Upload, Download, Image as ImageIcon, Trash2, Settings, Landmark, Monitor, Layout, FileText, Printer, Building2, X, Edit, UserPlus, Shield, Database, Languages, Palette, Globe, CreditCard, Receipt, Percent, LogOut, Gift, Clock, Users, CheckCircle2, Copy, ExternalLink, RefreshCw, Loader2, Send, Moon, BellRing, Cloud, Plus, Sparkles } from 'lucide-react';
 import { DAY_ORDER, DEFAULT_WEEKLY_OPENING_HOURS } from '@/services/onlineShopService';
 import { testTelegramBot, setTelegramWebhook, getTelegramWebhookInfo, deleteTelegramWebhook, setBotCommands, BOT_COMMANDS, TelegramBotInfo, DEFAULT_TELEGRAM_BOT_TOKEN, DEFAULT_TELEGRAM_BOT_USERNAME, sendTelegramMessage, sendNightlyExecutiveBriefing } from '@/services/telegramService';
 import { showSuccess, showError } from '@/utils/toast';
@@ -1302,6 +1302,51 @@ ALTER TABLE public.expenses REPLICA IDENTITY FULL;`;
                       )}
                     </div>
                   </div>
+                </div>
+
+                {/* Gemini AI Product Translation Card */}
+                <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+                  <div className="flex items-center justify-between border-b border-border pb-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                        <Sparkles className="h-5 w-5" />
+                      </div>
+                      <div className="text-left">
+                        <p className="text-xs font-black text-foreground">Gemini AI Product Translation (ދިވެހި ތަރުޖަމާ)</p>
+                        <p className="text-[10px] text-muted-foreground">Translates brand names &amp; descriptions into natural Dhivehi in batches of 50</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" dir="ltr">
+                    <div className="space-y-1 sm:col-span-2">
+                      <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest block">
+                        Gemini API Key
+                      </Label>
+                      <Input
+                        type="password"
+                        value={generalSettings.geminiApiKey || ''}
+                        onChange={(e) => handleSettingsChange('general', 'geminiApiKey', e.target.value)}
+                        placeholder="AIza..."
+                        className="bg-background border-border h-11 rounded-xl text-left font-mono text-sm"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest block">
+                        Model
+                      </Label>
+                      <Input
+                        value={generalSettings.geminiModel || 'gemini-3.8-flash'}
+                        onChange={(e) => handleSettingsChange('general', 'geminiModel', e.target.value)}
+                        placeholder="gemini-3.8-flash"
+                        className="bg-background border-border h-11 rounded-xl text-left font-mono text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <p className="text-[11px] text-muted-foreground leading-relaxed" dir="ltr">
+                    When set, the <strong>Translate</strong> button on single products and bulk translation in <strong>Products</strong> will use Gemini AI to write brand names and product descriptions in natural Dhivehi (Thaana). When empty or offline, the built-in local dictionary is used as a fallback.
+                  </p>
                 </div>
               </div>
             )}

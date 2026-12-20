@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils';
 import { showSuccess, showError } from '@/utils/toast';
 import { generatePlaceholderImage, getAdaptedImageUrl } from '@/utils/imageUtils';
 import { translateEnglishToDhivehi } from '@/utils/dhivehiTranslator';
+import { translateSingleProductWithGemini } from '@/services/geminiTranslateService';
 import { uploadProductImage, optimizeImage } from '@/utils/storageUtils';
 import JsBarcode from 'jsbarcode';
 import { printContent } from '@/utils/printHelper';
@@ -174,15 +175,33 @@ const ProductDialog: React.FC<ProductDialogProps> = ({ isOpen, onClose, product,
         setExtraBarcodes(prev => prev.filter(c => c !== codeToRemove));
     };
 
-    const handleAutoTranslateName = () => {
+    const [isTranslatingName, setIsTranslatingName] = useState(false);
+
+    const handleAutoTranslateName = async () => {
         if (!editedProduct?.name_en?.trim()) {
             showError('Please enter an English product name first');
             return;
         }
-        const translated = translateEnglishToDhivehi(editedProduct.name_en);
-        if (translated) {
-            setEditedProduct(prev => prev ? ({ ...prev, name_dv: translated }) : null);
-            showSuccess('Product name translated to Dhivehi! ✨');
+        setIsTranslatingName(true);
+        try {
+            const { text, source } = await translateSingleProductWithGemini(
+                editedProduct.name_en,
+                settings.general.geminiApiKey,
+                settings.general.geminiModel,
+                products
+            );
+            if (text) {
+                setEditedProduct(prev => prev ? ({ ...prev, name_dv: text }) : null);
+                if (source === 'cache') {
+                    showSuccess('Reused saved Dhivehi translation (0 API used)! ⚡');
+                } else if (source === 'gemini') {
+                    showSuccess('Translated with Gemini AI & saved to cache! ✨');
+                } else {
+                    showSuccess('Translated to Dhivehi (local engine)! ✨');
+                }
+            }
+        } finally {
+            setIsTranslatingName(false);
         }
     };
 
@@ -868,12 +887,16 @@ const ProductDialog: React.FC<ProductDialogProps> = ({ isOpen, onClose, product,
                                                 size="sm"
                                                 variant="ghost"
                                                 onClick={handleAutoTranslateName}
-                                                disabled={!editedProduct.name_en?.trim()}
+                                                disabled={!editedProduct.name_en?.trim() || isTranslatingName}
                                                 className="h-5 px-1.5 text-[9px] font-bold text-primary hover:bg-primary/10 rounded gap-0.5"
-                                                title="Auto-translate English name to Dhivehi"
+                                                title={settings.general.geminiApiKey ? "Auto-translate with Gemini AI" : "Auto-translate English name to Dhivehi"}
                                             >
-                                                <Sparkles className="h-2.5 w-2.5" />
-                                                <span>Translate</span>
+                                                {isTranslatingName ? (
+                                                    <Loader2 className="h-2.5 w-2.5 animate-spin" />
+                                                ) : (
+                                                    <Sparkles className="h-2.5 w-2.5" />
+                                                )}
+                                                <span>{isTranslatingName ? 'Translating...' : 'Translate'}</span>
                                             </Button>
                                             <Label className={lbl}>Name (ދިވެހި)*</Label>
                                         </div>

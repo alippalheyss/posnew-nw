@@ -21,6 +21,11 @@ import { cn } from '@/lib/utils';
 import { getAdaptedImageUrl, generatePlaceholderImage } from '@/utils/imageUtils';
 import { formatDate } from '@/utils/formatters';
 import { translateEnglishToDhivehi } from '@/utils/dhivehiTranslator';
+import {
+  translateProductsBatchWithGemini,
+  buildTranslationMemory,
+  normalizeTranslationKey,
+} from '@/services/geminiTranslateService';
 import { 
   DropdownMenu,
   DropdownMenuContent,
@@ -60,7 +65,8 @@ const Products = () => {
     deleteProduct, 
     bulkDeleteProducts,
     addProduct, 
-    updateProduct 
+    updateProduct,
+    bulkUpdateProductNamesDv
   } = useAppContext();
 
   const [searchTerm, setSearchTerm] = usePersistedState<string>('products_search_term', '');
@@ -74,6 +80,8 @@ const Products = () => {
   const [selectedCategory, setSelectedCategory] = usePersistedState<string>('products_selected_category', 'ALL');
   const [visibleCount, setVisibleCount] = useState(30);
   const [isTranslating, setIsTranslating] = useState(false);
+  const [translateProgress, setTranslateProgress] = useState<{ done: number; total: number; usedAI: boolean } | null>(null);
+  const cancelTranslateRef = React.useRef(false);
   const [onlineImageProduct, setOnlineImageProduct] = useState<Product | null>(null);
 
   const handleOnlineImageSelectForProduct = async (url: string) => {
@@ -106,6 +114,122 @@ const Products = () => {
   const [isBulkDeleteDialogOpen, setIsBulkDeleteDialogOpen] = useState(false);
   const [isBulkDeleting, setIsBulkDeleting] = useState(false);
 
+  const runBatchTranslation = async (targets: Product[]) => {
+    const apiKey = (settings.general.geminiApiKey || '').trim();
+    const model = settings.general.geminiModel;
+    const useAI = Boolean(apiKey);
+    const BATCH_SIZE = useAI ? 50 : 200;
+
+    cancelTranslateRef.current = false;
+    setIsTranslating(true);
+    setTranslateProgress({ done: 0, total: targets.length, usedAI: useAI });
+
+    let totalUpdated = 0;
+    let reusedFromCache = 0;
+    let sentToGemini = 0;
+    let processed = 0;
+    let aiFailedBatches = 0;
+
+    try {
+      // 1. Reuse previous translations from localStorage cache + existing products (0 API calls!)
+      const memory = buildTranslationMemory(products);
+      const cacheUpdates: Array<{ id: string; name_dv: string }> = [];
+      const remainingTargets: Product[] = [];
+
+      for (const prod of targets) {
+        const key = normalizeTranslationKey(prod.name_en);
+        const cached = key ? memory[key] : '';
+        if (cached) {
+          reusedFromCache++;
+          if (cached !== prod.name_dv) {
+            cacheUpdates.push({ id: prod.id, name_dv: cached });
+          }
+          processed++;
+        } else {
+          remainingTargets.push(prod);
+        }
+      }
+
+      if (cacheUpdates.length > 0) {
+        const saved = await bulkUpdateProductNamesDv(cacheUpdates);
+        totalUpdated += saved;
+      }
+      setTranslateProgress({ done: processed, total: targets.length, usedAI: useAI });
+
+      // 2. Only send truly new / untranslated unique product names to Gemini
+      for (let i = 0; i < remainingTargets.length; i += BATCH_SIZE) {
+        if (cancelTranslateRef.current) break;
+
+        const batch = remainingTargets.slice(i, i + BATCH_SIZE);
+        const updates: Array<{ id: string; name_dv: string }> = [];
+
+        if (useAI) {
+          try {
+            sentToGemini += batch.length;
+            const aiMap = await translateProductsBatchWithGemini(
+              batch.map(p => ({ id: p.id, name: p.name_en })),
+              apiKey,
+              model
+            );
+            for (const prod of batch) {
+              const translated = aiMap[prod.id];
+              if (translated && translated !== prod.name_dv) {
+                updates.push({ id: prod.id, name_dv: translated });
+                memory[normalizeTranslationKey(prod.name_en)] = translated;
+              }
+            }
+          } catch (batchErr) {
+            aiFailedBatches++;
+            console.warn('Gemini batch failed, falling back to local translator for this batch:', batchErr);
+            for (const prod of batch) {
+              const translated = translateEnglishToDhivehi(prod.name_en);
+              if (translated && translated !== prod.name_dv) {
+                updates.push({ id: prod.id, name_dv: translated });
+              }
+            }
+          }
+        } else {
+          for (const prod of batch) {
+            const translated = translateEnglishToDhivehi(prod.name_en);
+            if (translated && translated !== prod.name_dv) {
+              updates.push({ id: prod.id, name_dv: translated });
+            }
+          }
+        }
+
+        if (updates.length > 0) {
+          const saved = await bulkUpdateProductNamesDv(updates);
+          totalUpdated += saved;
+        }
+
+        processed += batch.length;
+        setTranslateProgress({ done: processed, total: targets.length, usedAI: useAI });
+
+        // Small pause between Gemini calls to stay smooth on free-tier rate limits
+        if (useAI && i + BATCH_SIZE < remainingTargets.length && !cancelTranslateRef.current) {
+          await new Promise(r => setTimeout(r, 800));
+        }
+      }
+
+      if (cancelTranslateRef.current) {
+        showSuccess(`Paused! Saved ${totalUpdated} (${reusedFromCache} from cache, ${sentToGemini} via Gemini).`);
+      } else if (aiFailedBatches > 0) {
+        showSuccess(`Updated ${totalUpdated} (${reusedFromCache} from cache, ${aiFailedBatches} batch(es) used offline fallback).`);
+      } else if (useAI) {
+        showSuccess(`Done! ${totalUpdated} updated — ${reusedFromCache} reused from previous records (0 API), ${sentToGemini} translated via Gemini ✨`);
+      } else {
+        showSuccess(`Successfully translated ${totalUpdated} product(s) to Dhivehi! ✨`);
+      }
+    } catch (e) {
+      console.error('Translation error:', e);
+      showError('Failed during batch translation');
+    } finally {
+      setIsTranslating(false);
+      setTranslateProgress(null);
+      cancelTranslateRef.current = false;
+    }
+  };
+
   const handleBulkAutoTranslate = async (targetProductIds?: string[]) => {
     const ids = targetProductIds || selectedProductIds;
     const targets = products.filter(p => ids.includes(p.id) && p.name_en?.trim());
@@ -113,24 +237,7 @@ const Products = () => {
       showError('No products with English names found to translate');
       return;
     }
-
-    setIsTranslating(true);
-    let count = 0;
-    try {
-      for (const prod of targets) {
-        const translated = translateEnglishToDhivehi(prod.name_en);
-        if (translated && translated !== prod.name_dv) {
-          await updateProduct({ ...prod, name_dv: translated });
-          count++;
-        }
-      }
-      showSuccess(`Successfully translated ${count} product(s) to Dhivehi! ✨`);
-    } catch (e) {
-      console.error('Translation error:', e);
-      showError('Failed during batch translation');
-    } finally {
-      setIsTranslating(false);
-    }
+    await runBatchTranslation(targets);
   };
 
   const handleTranslateAllMissingDhivehi = async () => {
@@ -144,23 +251,7 @@ const Products = () => {
       return;
     }
 
-    setIsTranslating(true);
-    let count = 0;
-    try {
-      for (const prod of targets) {
-        const translated = translateEnglishToDhivehi(prod.name_en);
-        if (translated && translated !== prod.name_dv) {
-          await updateProduct({ ...prod, name_dv: translated });
-          count++;
-        }
-      }
-      showSuccess(`Successfully translated ${count} product(s) to Dhivehi! ✨`);
-    } catch (e) {
-      console.error('Translation error:', e);
-      showError('Failed during translation');
-    } finally {
-      setIsTranslating(false);
-    }
+    await runBatchTranslation(targets);
   };
 
   // Compute Product Sales Activity (Never Sold / Unsold in 30 Days)
@@ -469,11 +560,17 @@ const Products = () => {
                 onClick={handleTranslateAllMissingDhivehi}
                 disabled={isTranslating}
                 className="gap-1.5 border-border bg-card hover:bg-muted h-10 px-3.5 rounded-xl font-black text-xs"
-                title="Automatically translate English product names into Dhivehi using smart supermarket dictionary"
+                title={settings.general.geminiApiKey ? "Translate missing Dhivehi names with Gemini AI (50 per batch)" : "Automatically translate English product names into Dhivehi using local dictionary"}
               >
                 <Sparkles className="h-4 w-4 text-amber-500" />
-                <span className="hidden sm:inline">{isTranslating ? 'Translating...' : 'Auto-Translate'}</span>
-                <span className="sm:hidden">Translate</span>
+                <span className="hidden sm:inline">
+                  {isTranslating && translateProgress
+                    ? `${translateProgress.done}/${translateProgress.total}...`
+                    : settings.general.geminiApiKey
+                      ? 'AI Translate'
+                      : 'Auto-Translate'}
+                </span>
+                <span className="sm:hidden">{isTranslating ? '...' : 'Translate'}</span>
               </Button>
 
               <Button 
@@ -497,6 +594,39 @@ const Products = () => {
             </div>
           </div>
         </div>
+
+        {translateProgress && (
+          <div className="p-3 rounded-2xl border border-primary/25 bg-primary/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3" dir="ltr">
+            <div className="flex-1 min-w-0 space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-bold">
+                <span className="text-foreground flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5 text-primary animate-pulse" />
+                  <span>
+                    {translateProgress.usedAI ? 'Gemini AI translating' : 'Translating'} ({translateProgress.done} / {translateProgress.total})
+                  </span>
+                </span>
+                <span className="font-mono text-primary">
+                  {Math.round((translateProgress.done / Math.max(1, translateProgress.total)) * 100)}%
+                </span>
+              </div>
+              <div className="w-full h-2 rounded-full bg-muted overflow-hidden">
+                <div
+                  className="h-full bg-primary transition-all duration-300"
+                  style={{ width: `${Math.min(100, (translateProgress.done / Math.max(1, translateProgress.total)) * 100)}%` }}
+                />
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => { cancelTranslateRef.current = true; }}
+              className="h-8 px-3 rounded-lg text-xs font-bold border-red-500/30 text-red-500 hover:bg-red-500/10 shrink-0"
+            >
+              Stop / Pause
+            </Button>
+          </div>
+        )}
 
         {/* Unified Search, Filter & Controls Bar */}
         <div className="apple-glass-card border border-white/20 dark:border-white/10 rounded-2xl p-2.5 sm:p-3 flex flex-col gap-2.5" dir="ltr">

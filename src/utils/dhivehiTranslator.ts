@@ -51,7 +51,8 @@ const DICTIONARY: Record<string, string> = {
   'low fat milk': 'ލޯ ފެޓް ކިރު',
   'skimmed milk': 'ސްކިމްޑް ކިރު',
   'evaporated milk': 'އޮލަކިރު',
-  'condensed milk': 'މާމުއި ކިރު',
+  'condensed milk': 'ގެރިކިރު',
+  'sweetened condensed milk': 'ގެރިކިރު',
   'powdered milk': 'ކިރު ޕައުޑަރު',
   'milk powder': 'ކިރު ޕައުޑަރު',
   'butter': 'ބަޓަރު',
@@ -64,7 +65,11 @@ const DICTIONARY: Record<string, string> = {
   'cream cheese': 'ކްރީމް ޗީޒް',
   'yogurt': 'ޔޯގަޓް',
   'yoghurt': 'ޔޯގަޓް',
-  'curd': 'މަދުހިކި',
+  'curd': 'ކާޑް',
+  'whipping cream': 'ވިޕިންގ ކްރީމް',
+  'fresh cream': 'ފްރެޝް ކްރީމް',
+  'cream': 'ކްރީމް',
+  'ice cream': 'އައިސްކްރީމް',
   'egg': 'ބިސް',
   'eggs': 'ބިސް',
   'white eggs': 'ހުދު ބިސް',
@@ -156,20 +161,28 @@ const DICTIONARY: Record<string, string> = {
   'chicken wings': 'ކުކުޅު ފިޔަގަނޑު',
   'beef': 'ގެރިމަސް',
   'mutton': 'ބަކަރިމަސް',
-  'meat': 'ރަތްމަސް',
+  'meat': 'މަސް',
+  'red meat': 'ރަތްމަސް',
   'minced meat': 'މުގުރި މަސް',
   'sausage': 'ސޮސެޖް',
   'sausages': 'ސޮސެޖް',
+  'chicken sausage': 'ކުކުޅު ސޮސެޖް',
+  'beef sausage': 'ގެރިމަސް ސޮސެޖް',
+  'nuggets': 'ނަގެޓްސް',
+  'chicken nuggets': 'ކުކުޅު ނަގެޓްސް',
   'hot dog': 'ހޮޓް ޑޮގް',
   'fish': 'މަސް',
   'tuna': 'ކަންނެލި',
   'canned tuna': 'މަސްދަޅު',
   'tuna can': 'މަސްދަޅު',
-  'tuna in oil': 'ތެލުލި މަސްދަޅު',
-  'tuna in brine': 'ފެނުގަ މަސްދަޅު',
+  'tuna in oil': 'ތެލުގައި މަސްދަޅު',
+  'tuna in brine': 'ފެނުގައި މަސްދަޅު',
   'smoked tuna': 'ވަޅޯމަސް',
   'dried fish': 'ހިކިމަސް',
   'rihaakuru': 'ރިހާކުރު',
+  'prawn': 'ޑިނގާ',
+  'prawns': 'ޑިނގާ',
+  'shrimp': 'ޑިނގާ',
 
   // Beverages
   'water': 'ފެން',
@@ -238,17 +251,34 @@ const DICTIONARY: Record<string, string> = {
   'liquid detergent': 'ދޮންނަ ދިޔާ އެއްޗެހި',
   'dishwash liquid': 'ތަށިދޮންނަ ދިޔާ އެއްޗެހި',
   'dishwashing liquid': 'ތަށިދޮންނަ ދިޔާ އެއްޗެހި',
-  'bleach': 'ކްލޮރޮކްސް',
-  'fabric softener': 'ކޮމްފޯޓް',
+  'bleach': 'ބްލީޗް',
+  'fabric softener': 'ފެބްރިކް ސޮފްޓްނަރ',
   'tissue': 'ޓިޝޫ',
   'facial tissue': 'މޫނުފޮހޭ ޓިޝޫ',
   'toilet paper': 'ޓޮއިލެޓް ޕޭޕަރ',
-  'paper towel': 'ކުދި ޓަވަލް ޓިޝޫ',
+  'paper towel': 'ކިޗަން ޓަވަލް',
+  'kitchen towel': 'ކިޗަން ޓަވަލް',
+  'wet wipes': 'ވެޓް ވައިޕްސް',
+  'wipes': 'ވައިޕްސް',
   'sponge': 'ސްޕޮންޖު',
   'trash bag': 'ކުނި ކޮތަޅު',
   'garbage bag': 'ކުނި ކޮތަޅު',
   'mosquito spray': 'މަދިރި ސްޕްރޭ',
+  'mosquito coil': 'މަދިރި ކޮއިލް',
   'air freshener': 'އެއަރ ފްރެޝަނަރ',
+  'floor cleaner': 'ތަޅުންގަނޑު ސާފުކުރާ',
+  'glass cleaner': 'ބިއްލޫރި ސާފުކުރާ',
+  'toilet cleaner': 'ފާޚާނާ ސާފުކުރާ',
+  'body wash': 'ބޮޑީ ވޮޝް',
+  'face wash': 'މޫނުދޮންނަ',
+  'deodorant': 'ޑިއޯޑޮރަންޓް',
+  'perfume': 'ސެންޓް',
+  'body spray': 'ބޮޑީ ސްޕްރޭ',
+  'lotion': 'ލޯޝަން',
+  'sanitary pad': 'ޕޭޑް',
+  'sanitary pads': 'ޕޭޑް',
+  'razor': 'ބްލޭޑް',
+  'cotton buds': 'ކޮޓަން ބަޑްސް',
 
   // Baby Care
   'diaper': 'ޑައިޕަރ',
@@ -266,15 +296,110 @@ const DICTIONARY: Record<string, string> = {
   'pack': 'ޕެކެޓް',
   'box': 'ފޮށި',
   'case': 'ކޭސް',
+  'carton': 'ކޭސް',
   'tin': 'ދަޅު',
-  'jar': 'ދަޅު',
+  'jar': 'ފުޅި',
   'pouch': 'ޕައުޗް',
+  'sachet': 'ސާޝޭ',
   'bar': 'ބާރ',
   'roll': 'ރޯލް',
   'bag': 'ކޮތަޅު',
+  'cup': 'ތަށި',
+  'tub': 'ތަށި',
+  'tray': 'ޓްރޭ',
   'small': 'ކުޑަ',
   'large': 'ބޮޑު',
-  'medium': 'މެދު'
+  'big': 'ބޮޑު',
+  'medium': 'މެދު',
+  'mini': 'ކުޑަ',
+  'family': 'ފެމިލީ',
+  'regular': 'އާދައިގެ',
+  'classic': 'ކްލެސިކް',
+  'original': 'އޮރިޖިނަލް',
+  'fresh': 'ތާޒާ',
+  'hot': 'ހޫނު',
+  'spicy': 'ކުޅި',
+  'sweet': 'ފޮނި',
+  'sour': 'ހުތް',
+  'salted': 'ލޮނުލީ',
+  'unsalted': 'ލޮނުނުލާ',
+  'sugar free': 'ހަކުރު ނުލާ',
+  'zero sugar': 'ހަކުރު ނުލާ',
+  'no sugar': 'ހަކުރު ނުލާ',
+  'light': 'ލައިޓް',
+  'extra': 'އެކްސްޓްރާ',
+  'crispy': 'ކްރިސްޕީ',
+  'crunchy': 'ކްރަންޗީ',
+  'frozen': 'ފްރޯޒަން',
+  'instant': 'އިންސްޓަންޓް',
+  'dried': 'ހިކި',
+  'powder': 'ޕައުޑަރު',
+  'liquid': 'ދިޔާ',
+  'gel': 'ޖެލް',
+  'spray': 'ސްޕްރޭ',
+  'chips': 'ޗިޕްސް',
+  'crisps': 'ޗިޕްސް',
+  'chocolate': 'ޗޮކްލެޓް',
+  'dark chocolate': 'ޑާކް ޗޮކްލެޓް',
+  'milk chocolate': 'މިލްކް ޗޮކްލެޓް',
+  'wafer': 'ވޭފަރ',
+  'wafers': 'ވޭފަރ',
+  'candy': 'މެޓާ',
+  'candies': 'މެޓާ',
+  'lollipop': 'ލޮލީޕޮޕް',
+  'chewing gum': 'ޗުއިންގަމް',
+  'gum': 'ޗުއިންގަމް',
+  'nuts': 'ނަޓްސް',
+  'peanuts': 'ޕީނަޓްސް',
+  'almonds': 'އާމަންޑްސް',
+  'cashew': 'ކެޝޫ',
+  'cashews': 'ކެޝޫ',
+  'popcorn': 'ޕޮޕްކޯން',
+  'soup': 'ސޫޕް',
+  'curry': 'ރިހަ',
+  'curry powder': 'ހަވާދު',
+  'turmeric': 'ރީނދޫ',
+  'turmeric powder': 'ރީނދޫ',
+  'chili powder': 'މިރުސް ކުނޑި',
+  'coriander': 'ކޮތަނބިރި',
+  'cumin': 'ދިރި',
+  'cardamom': 'ކާފޫރުތޮޅި',
+  'cinnamon': 'ފޮނިތޮށި',
+  'cloves': 'ކަރަންފޫ',
+  'vanilla': 'ވެނީލާ',
+  'strawberry flavour': 'ސްޓްރޯބެރީ',
+  'mango flavour': 'އަނބު',
+  'orange flavour': 'އޮރެންޖު',
+  'chocolate flavour': 'ޗޮކްލެޓް',
+  'chicken flavour': 'ކުކުޅު',
+  'beef flavour': 'ގެރިމަސް',
+  'cheese flavour': 'ޗީޒް',
+  'lemon flavour': 'ލުނބޯ',
+  'mint': 'މިންޓް',
+  'coconut milk': 'ކާށި ކިރު',
+  'coconut cream': 'ކާށި ކްރީމް',
+  'coconut powder': 'ކާށި ކިރު ޕައުޑަރު',
+  'lentils': 'މުގު',
+  'dal': 'މުގު',
+  'dhal': 'މުގު',
+  'chickpeas': 'ޗިކްޕީސް',
+  'peanut': 'ޕީނަޓް',
+  'sauce': 'ސޯސް',
+  'water bottle': 'ފެންފުޅި',
+  'soft drinks': 'ސޮފްޓް ޑްރިންކް',
+  'battery': 'ބެޓެރީ',
+  'batteries': 'ބެޓެރީ',
+  'matchbox': 'އަލިފާންފޮށި',
+  'matches': 'އަލިފާންފޮށި',
+  'candle': 'އުއްބައްތި',
+  'candles': 'އުއްބައްތި',
+  'pen': 'ގަލަން',
+  'pencil': 'ފަންސުރު',
+  'notebook': 'ނޯޓްފޮތް',
+  'book': 'ފޮތް',
+  'glue': 'ތެރަސް',
+  'tape': 'ޓޭޕް',
+  'scissors': 'ކަތުރު'
 };
 
 // Phonetic English-to-Thaana Character Map
@@ -315,57 +440,116 @@ const PHONETIC_MAP: Record<string, string> = {
 };
 
 /**
- * Phonetically transliterate an English word to Thaana
+ * Phonetically transliterate an English word to valid Thaana (with proper sukun `ް` and vowel carriers `އ`).
  */
 export function transliterateEnglishToThaana(word: string): string {
   if (!word) return '';
   const clean = word.toLowerCase().trim();
+  const SUKUN = 'ް';
+  const ALIFU = 'އ';
+
+  // Helper: does a string end with a Thaana consonant (needs a sukun before another consonant or word end)?
+  const isBareConsonant = (str: string) => {
+    if (!str) return false;
+    const last = str[str.length - 1];
+    return /[ހ-ޱ]/.test(last) && !/[ަ-ް]/.test(last);
+  };
+
   let result = '';
   let i = 0;
 
+  const appendConsonant = (thaanaCons: string) => {
+    if (isBareConsonant(result)) {
+      result += SUKUN;
+    }
+    result += thaanaCons;
+  };
+
+  const appendVowel = (fili: string) => {
+    // If previous char isn't a bare consonant, attach vowel sign to Alifu carrier
+    if (!isBareConsonant(result)) {
+      result += ALIFU;
+    }
+    result += fili;
+  };
+
   while (i < clean.length) {
-    // Check 2-letter combos
-    if (i + 1 < clean.length) {
-      const pair = clean.slice(i, i + 2);
-      if (pair === 'oo') {
-        result += 'ޫ';
-        i += 2;
-        continue;
-      }
-      if (pair === 'ee') {
-        result += 'ީ';
-        i += 2;
-        continue;
-      }
-      if (pair === 'aa') {
-        result += 'ާ';
-        i += 2;
-        continue;
-      }
-      if (PHONETIC_MAP[pair]) {
-        result += PHONETIC_MAP[pair];
-        i += 2;
-        continue;
-      }
+    const pair = i + 1 < clean.length ? clean.slice(i, i + 2) : '';
+    const next = i + 1 < clean.length ? clean[i + 1] : '';
+
+    // 2-letter vowel combos
+    if (pair === 'oo') { appendVowel('ޫ'); i += 2; continue; }
+    if (pair === 'ee' || pair === 'ea') { appendVowel('ީ'); i += 2; continue; }
+    if (pair === 'aa') { appendVowel('ާ'); i += 2; continue; }
+    if (pair === 'ai' || pair === 'ay') { appendVowel('ޭ'); i += 2; continue; }
+    if (pair === 'au' || pair === 'aw') { appendVowel('ޯ'); i += 2; continue; }
+    if (pair === 'ou' || pair === 'ow') {
+      appendVowel('ަ');
+      result += 'އު';
+      i += 2;
+      continue;
+    }
+
+    // Special consonant combos
+    if (pair === 'qu') {
+      appendConsonant('ކ');
+      result += SUKUN + 'ވ';
+      i += 2;
+      continue;
+    }
+    if (pair === 'ng') {
+      appendConsonant('ނ');
+      result += SUKUN + 'ގ';
+      i += 2;
+      continue;
+    }
+    if (pair && PHONETIC_MAP[pair]) {
+      appendConsonant(PHONETIC_MAP[pair]);
+      i += 2;
+      continue;
     }
 
     const ch = clean[i];
-    if (ch === 'a') {
-      result += (i === 0 ? 'އަ' : 'ަ');
-    } else if (ch === 'e') {
-      result += (i === 0 ? 'އެ' : 'ެ');
-    } else if (ch === 'i') {
-      result += (i === 0 ? 'އި' : 'ި');
-    } else if (ch === 'o') {
-      result += (i === 0 ? 'އޮ' : 'ޮ');
-    } else if (ch === 'u') {
-      result += (i === 0 ? 'އު' : 'ު');
-    } else if (PHONETIC_MAP[ch]) {
-      result += PHONETIC_MAP[ch];
+    // Handle soft 'c' before e, i, y
+    if (ch === 'c' && (next === 'e' || next === 'i' || next === 'y')) {
+      appendConsonant('ސ');
+      i++;
+      continue;
+    }
+    // Single vowels
+    if (ch === 'a') { appendVowel('ަ'); i++; continue; }
+    if (ch === 'e') {
+      // Skip silent trailing 'e' when preceded by a consonant (e.g. "cake", "lime")
+      if (i === clean.length - 1 && isBareConsonant(result) && clean.length > 2) {
+        result += SUKUN;
+      } else {
+        appendVowel('ެ');
+      }
+      i++;
+      continue;
+    }
+    if (ch === 'i') { appendVowel('ި'); i++; continue; }
+    if (ch === 'o') { appendVowel('ޮ'); i++; continue; }
+    if (ch === 'u') { appendVowel('ު'); i++; continue; }
+
+    // Deduplicate identical consecutive consonants (e.g. "butter", "pepper")
+    if (ch === next && PHONETIC_MAP[ch]) {
+      i++;
+      continue;
+    }
+
+    if (PHONETIC_MAP[ch]) {
+      appendConsonant(PHONETIC_MAP[ch]);
     } else {
+      if (isBareConsonant(result)) result += SUKUN;
       result += ch;
     }
     i++;
+  }
+
+  // Terminate trailing bare consonant with sukun
+  if (isBareConsonant(result)) {
+    result += SUKUN;
   }
 
   return result;
@@ -446,32 +630,56 @@ export function translateEnglishToDhivehi(englishName: string): string {
 }
 
 function translateToken(token: string): string {
-  const lower = token.toLowerCase();
+  if (!token) return '';
+
+  // Preserve leading/trailing punctuation (e.g. "(1L)", "apple,")
+  const puncMatch = token.match(/^([^A-Za-z0-9]*)([A-Za-z0-9.\-+&']+)([^A-Za-z0-9]*)$/);
+  if (!puncMatch) return token;
+  const [, prefix, core, suffix] = puncMatch;
+  const lower = core.toLowerCase();
 
   // Dictionary lookup
   if (DICTIONARY[lower]) {
-    return DICTIONARY[lower];
+    return `${prefix}${DICTIONARY[lower]}${suffix}`;
   }
 
-  // Check for common size formats: e.g. "500ml", "1kg", "2l", "250g"
-  const sizeMatch = lower.match(/^(\d+(?:\.\d+)?)(kg|g|l|ml|pcs|pc|s)?$/);
+  // Handle multi-pack sizes like "6x330ml" or "12x1l"
+  const multiSizeMatch = lower.match(/^(\d+)x(\d+(?:\.\d+)?)(kg|gm|gr|g|ltr|l|ml|oz|pcs|pc|pkt|btl|ctn|doz|dz)?$/);
+  if (multiSizeMatch) {
+    const [, count, num, unit] = multiSizeMatch;
+    const mappedUnit = formatUnitSuffix(unit);
+    return `${prefix}${count}x${num}${mappedUnit}${suffix}`;
+  }
+
+  // Check for common size formats: e.g. "500ml", "1kg", "2l", "250gm", "1ltr"
+  const sizeMatch = lower.match(/^(\d+(?:\.\d+)?)(kg|gm|gr|g|ltr|l|ml|oz|pcs|pc|pkt|btl|ctn|doz|dz)?$/);
   if (sizeMatch) {
     const num = sizeMatch[1];
     const unit = sizeMatch[2];
-    if (!unit) return num;
-    if (unit === 'kg') return `${num}ކގ`;
-    if (unit === 'g') return `${num}ގްރާމް`;
-    if (unit === 'l') return `${num}ލީޓަރު`;
-    if (unit === 'ml') return `${num}އެމްއެލް`;
-    if (unit === 'pcs' || unit === 'pc') return `${num}އެތި`;
-    return token;
+    if (!unit) return token;
+    return `${prefix}${num}${formatUnitSuffix(unit)}${suffix}`;
   }
 
   // If contains pure numbers or special symbols, preserve as-is
-  if (/^[\d#\-./]+$/.test(token)) {
+  if (/^[\d#\-./&+]+$/.test(core)) {
     return token;
   }
 
-  // Phonetic transliteration
-  return transliterateEnglishToThaana(token);
+  // Phonetic transliteration (with proper sukun & vowel carriers)
+  return `${prefix}${transliterateEnglishToThaana(core)}${suffix}`;
+}
+
+function formatUnitSuffix(unit?: string): string {
+  if (!unit) return '';
+  if (unit === 'kg') return 'ކގ';
+  if (unit === 'g' || unit === 'gm' || unit === 'gr') return 'ގްރާމް';
+  if (unit === 'l' || unit === 'ltr') return 'ލީޓަރު';
+  if (unit === 'ml') return 'އެމްއެލް';
+  if (unit === 'oz') return 'އައުންސް';
+  if (unit === 'pcs' || unit === 'pc') return 'އެތި';
+  if (unit === 'pkt') return 'ޕެކެޓް';
+  if (unit === 'btl') return 'ފުޅި';
+  if (unit === 'ctn') return 'ކޭސް';
+  if (unit === 'doz' || unit === 'dz') return 'ޑަޒަން';
+  return unit;
 }
